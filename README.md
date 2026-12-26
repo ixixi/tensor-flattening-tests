@@ -2,6 +2,10 @@
 
 A Lean 4 formalization accompanying the [English preprint](paper/main.pdf) by [YURI ODAGIRI](https://orcid.org/0009-0001-2250-1784). The [LaTeX source](paper/main.tex) includes all figures, tables and references.
 
+Version 1.0.0 · 26 December 2026 · [DOI 10.5281/zenodo.25648240](https://doi.org/10.5281/zenodo.25648240)
+
+The preprint and its TeX source are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This license applies only to those two files.
+
 A tensor with 64 axes of dimensions at least two has $2^{63}-1$ nontrivial cuts up to reversal. Exactly fifteen tests are needed to ensure that every flattening has matrix rank at most two. The tests can be fixed before seeing the tensor.
 
 ## Which lists work?
@@ -31,7 +35,7 @@ For comparison, the cuts with one to three axes on one side number 43,744 at $d=
 
 ## Which ordinary tensor ranks can pass?
 
-Over $\mathbb F_q$, the companion preprint *Rank Gaps for Tensors over Finite Fields with All Flattening Ranks at Most Two* (26 December 2026, Theorems 1.1 and 1.2 and Corollary 6.1) determines the spectrum of ordinary tensor ranks under the full flattening bounds. Every list meeting the two conditions above gives the same spectrum, including our fifteen-cut lists for $4\le d\le64$. The first gap occurs at $d=q+2$, when the ranks are exactly $0,1,\ldots,q+2$ and $2q+2$.
+Over $\mathbb F_q$, the companion preprint [*Rank Gaps for Tensors over Finite Fields with All Flattening Ranks at Most Two*](https://doi.org/10.5281/zenodo.25648219) ([Hexagon 2612.08196v1](https://hexagonmath.org/2612.08196v1), 26 December 2026, Theorems 1.1 and 1.2 and Corollary 6.1) determines the spectrum of ordinary tensor ranks under the full flattening bounds. Every list meeting the two conditions above gives the same spectrum, including our fifteen-cut lists for $4\le d\le64$. The first gap occurs at $d=q+2$, when the ranks are exactly $0,1,\ldots,q+2$ and $2q+2$.
 
 ## How many points can fifteen cuts handle?
 
