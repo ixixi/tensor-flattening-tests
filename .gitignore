@@ -1,0 +1,28 @@
+# Private project instructions, referee comments and proof notes
+/AGENT.md
+/AGENTS.md
+/docs/
+/notes/
+/proof-notes/
+/reviews/
+/referee*/
+/scratch/
+/paper/*
+!/paper/main.tex
+!/paper/main.pdf
+
+# Lean and local build products
+/.lake
+/build/
+/.cache/
+*.olean
+*.ilean
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.synctex.gz
+*.bbl
+*.blg
+*.out
+*.toc

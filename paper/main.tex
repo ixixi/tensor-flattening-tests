@@ -1,0 +1,1675 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=27mm]{geometry}
+\usepackage{xcolor,tikz,booktabs,needspace}
+\usetikzlibrary{matrix,fit,positioning}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\definecolor{ink}{HTML}{16476B}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+
+\newcommand{\PaperTitle}{Testing All Tensor Flattenings for Rank at Most Two with Logarithmically Many Cuts}
+\newcommand{\VersionDate}{26 December 2026}
+\hypersetup{pdftitle={\PaperTitle},pdfauthor={YURI ODAGIRI},pdfsubject={Preprint}}
+\title{\bfseries\fontsize{18.5}{22}\selectfont
+Testing All Tensor Flattenings for Rank\\
+at Most Two with Logarithmically Many Cuts}
+\author{\href{https://orcid.org/0009-0001-2250-1784}{YURI ODAGIRI}}
+\date{Preprint \enspace$\cdot$\enspace \VersionDate}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\allowdisplaybreaks[1]
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+\begin{abstract}
+For a tensor with $d\ge4$ axes, which flattenings must we test to
+ensure that every flattening has matrix rank at most two?
+Over any field, with all dimensions at least two, we characterize
+every universal list of tests. On each set of four axes, the list
+must induce at least two of the three balanced splits. For each
+triple it must separate any axis of dimension at least three from
+the other two. The proof combines cuts that cross on the axes
+whose single-axis ranks are at least two.
+
+The minimum number of tests is $\Theta(\log d)$ uniformly in
+the field and dimensions. With $m=\lceil\log_2 d\rceil$, a greedy
+choice of binary linear forms gives $5m-2$ tests, and at least
+$m+\lceil\log_2(d-2)\rceil-1$ are necessary. We determine the
+minimum for every choice of dimensions through eight axes.
+At 64 axes the minimum is fifteen among $2^{63}-1$ nontrivial cuts. One list of fifteen works for all fields and dimensions
+at each $4\le d\le64$, and none works at 65 axes. The four-axis
+condition alone forces this upper limit of 64 rows on the binary
+array of fifteen cuts. The minimum distance of six required at
+65 rows would by itself allow 128. We formalize the proofs in Lean~4.
+\end{abstract}
+
+\section{Which flattenings must we test?}\label{sec:intro}
+
+A tensor with 64 axes of dimensions at least two has $2^{63}-1=9{,}223{,}372{,}036{,}854{,}775{,}807$
+nontrivial cuts up to reversal. To check whether every corresponding
+matrix has rank at most two, we can choose fifteen cuts before
+seeing the tensor. Fourteen never suffice. Which cuts work, and
+how does the minimum grow with the number of axes?
+
+Fix a field $K$ and a set $I$ of $d\ge4$ axes of dimensions $n_i\ge2$.
+A cut $c:I\to\{0,1\}$ specifies a matrix flattening, with the indices
+on side one for its rows and the remaining indices for its columns.
+Up to reversal, a cut is uniquely determined by the set of axes on
+the side away from a fixed axis. All subsets of the other $d-1$ axes
+occur, giving $2^{d-1}-1$ nonconstant cuts. Our cost counts matrices
+tested. Each flattening rearranges the same tensor entries, but the
+matrix shapes can vary widely. This count makes no prediction about
+the running time of a rank algorithm.
+
+Four axes are the first case with a cut having at least two axes on
+each side. With two or three axes every nonconstant cut isolates a
+single axis, up to reversal. We give the exact criteria for those
+cases in Section~\ref{sec:tensors}.
+
+Call a list of cuts \emph{universal} if, for every tensor of these
+dimensions over $K$, a rank bound of two on the listed flattenings
+forces the same bound on all flattenings. The same lists work
+for testing every pairwise difference in an arbitrary set of tensors
+(Lemma~\ref{lem:flat}). Each test measures matrix rank.
+
+Let $H$ index our $k$ tests. Record the cuts as columns of a
+binary array, with a row $x_i\in\{0,1\}^H$ for each axis. Write
+\begin{equation}\label{eq:diff}
+ D_{ij}=\{a\in H:x_i(a)\ne x_j(a)\},\qquad
+ d_{ij}=|D_{ij}|.
+\end{equation}
+Lists may contain repeated or constant columns. When minimizing the
+length we count only nonconstant columns, since constant cuts always
+have rank at most one. We use two conditions on the rows.
+\begin{align}
+ D_{ij}\cap D_{rs}\ne\varnothing
+   &\quad\text{for distinct }i,j,r,s, \tag{W}\label{eq:W}\\
+ D_{ij}\cap D_{ir}\ne\varnothing
+   &\quad\text{for distinct }i,j,r\text{ with }n_i\ge3. \tag{T}\label{eq:T}
+\end{align}
+
+\begin{theorem}[Universal tests]\label{thm:tensor}
+Over any field, for $d\ge4$ and all $n_i\ge2$, a list is universal
+if and only if it satisfies \eqref{eq:W} and \eqref{eq:T}.
+A list is also universal if and only if each tensor in the two
+families of Section~\ref{sec:tensors} has rank greater than two
+on some listed cut.
+\end{theorem}
+
+The cut in either condition must separate the members \emph{within}
+both pairs. On four axes \eqref{eq:W} asks for two distinct balanced
+splits, as in Figure~\ref{fig:cuts}. Indeed, a cut splits both $(i,j)$
+and $(r,s)$ exactly when it induces $ir\mid js$ or $is\mid jr$.
+K\"orner and Simonyi \cite[p.~357, proof of Theorem~1]{KS}
+use the following equivalence.
+
+\begin{lemma}\label{lem:quartets}
+Condition~\eqref{eq:W} holds exactly when the list induces at least
+two of the three $2\mid2$ splits on every four axes. In particular
+a universal list contains two crossing cuts, with all four pairs of
+bits present on their two columns.
+\end{lemma}
+\begin{proof}
+Each pairing requires one of the two splits other than its own.
+This holds for all three pairings exactly when at least two splits
+occur. Any two different balanced splits realize all four bit pairs.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[font=\small]
+\matrix (M) [matrix of math nodes, nodes={minimum width=7mm,minimum height=4.7mm},
+  row sep=0mm,column sep=2.5mm] {
+ & a & b & c & e \\
+ i&0&0&1&0\\
+ j&1&0&0&0\\
+ r&0&1&0&1\\
+ s&0&0&1&1\\
+};
+\draw[ink,very thick,rounded corners=2pt]
+  (M-2-4.north west) rectangle (M-5-4.south east);
+\draw (M-3-1.south west) -- (M-3-5.south east |- M-3-1.south west);
+\draw (M-2-1.north west) -- (M-2-5.north east);
+\node[anchor=west] at (3.25,.28) {$D_{ij}=\{a,c\}$};
+\node[anchor=west] at (3.25,-.67) {$D_{rs}=\{b,c\}$};
+\end{tikzpicture}
+\caption{An illustration for two specified pairs. Only column $c$
+separates both $(i,j)$ and $(r,s)$. Columns $c$ and $e$ induce the two balanced splits
+$is\mid jr$ and $ij\mid rs$, respectively.}
+\label{fig:cuts}
+\end{figure}
+
+Write $g=\#\{i:n_i\ge3\}$ and $m=\lceil\log_2 d\rceil$, and denote
+the minimum length of a universal list by $\tau(d,g)$.
+
+\begin{theorem}[Logarithmic test count]\label{thm:log}
+The minimum length $\tau(d,g)$ depends only on $d,g$ and is
+nondecreasing in both. Uniformly over all fields and allowed dimensions,
+\[
+ m+\lceil\log_2(d-2)\rceil-1\ \le\ \tau(d,g)\ \le\ 5m-2 .
+\]
+For $g=d$ we also have $\tau(d,d)\ge2m-1$.
+For each $d$ one list of length $5m-2$ works over every field for
+every choice of dimensions. In particular $\tau(d,g)=\Theta(\log d)$.
+\end{theorem}
+
+Section~\ref{sec:small} gives all minima through eight axes.
+The next result fixes a larger test budget and finds the largest
+number of axes it can handle.
+
+\begin{theorem}[Fifteen tests]\label{thm:count}
+A universal list of length $15$ exists if and only if $d\le64$.
+For each $4\le d\le64$ one such list works over every field
+for all $n_i\ge2$. At $d=64$ the minimum is $15$ for every $g$,
+and at $d\ge65$ at least $16$ tests are necessary.
+\end{theorem}
+
+\paragraph{From local obstructions to all cuts.}
+Take a product of two diagonal tensors, one on each of two disjoint
+pairs of axes. Each diagonal uses only the symbols $0,1$. In quantum
+information language, these are two unnormalized Bell pairs. A cut
+that splits both pairs reveals a $4\times4$ identity matrix, whereas
+keeping either pair together gives rank at most two. A three-axis
+tensor of rank three on the distinguished cut forces \eqref{eq:T}.
+
+Now fix a tensor that passes a list satisfying \eqref{eq:W}.
+Call an axis active if its single-axis rank is at least two.
+Section~\ref{sec:active} shows that any cut separating two
+active axes has rank at least two. Suppose two
+cuts of rank at most two cross on the active axes, so that all
+four intersections of their sides contain active axes. Each
+intersection then has rank at least two as a cut.
+Section~\ref{sec:cross} gives rank at most two for every union
+of these blocks. With at least four active axes,
+Proposition~\ref{prop:many} uses this rule to reach every cut
+from \eqref{eq:W} alone. The sufficiency proof uses \eqref{eq:T}
+only for tensors with at most three active axes.
+
+\paragraph{Ordinary tensor rank over finite fields.}
+Over $\mathbb F_q$, the companion preprint
+\cite[Theorems~1.1 and 1.2, Corollary~6.1]{Spectrum}
+determines the ordinary tensor ranks attained under the full
+flattening bounds. The same spectrum holds for tensors passing
+any list satisfying \eqref{eq:W} and \eqref{eq:T}, including the
+fifteen-cut lists of Theorem~\ref{thm:count} for $4\le d\le64$.
+The first gap occurs at $d=q+2$, where the spectrum is
+$\{0,1,\ldots,q+2\}\cup\{2q+2\}$. Corollary~6.2 of \cite{Spectrum}
+applies Theorem~\ref{thm:log} to preserve the spectrum for each
+prescribed set of active axes with a single list over all fields.
+
+\paragraph{Relation to secant varieties.}
+For complex tensors, Landsberg and Manivel
+\cite[Theorem 5.1]{LM} identify the projective locus cut out by
+the $3\times3$ minors of all flattenings with the secant variety
+$\sigma_2$ of the Segre product, the locus of border rank at most two.
+Raicu \cite[Theorem 4.1]{Rai} treats ideal generation for
+Segre--Veronese varieties in characteristic zero.
+For products of complex projective lines, Micha{\l}ek, Oeding and
+Zwiernik \cite[Section 6, Corollary 6.5]{MOZ} define the projective
+scheme using cuts with at most three factors on one side. For $d\ge7$
+these sides index distinct cuts up to reversal, since the union of
+two such sides has at most six axes. The full family has
+$\binom d1+\binom d2+\binom d3$ cuts, or $43{,}744$ when $d=64$.
+
+For the underlying set, Theorem~\ref{thm:tensor} decides exactly which
+lists suffice. At $d=64$ fifteen cuts give that same set. More generally
+only logarithmically many cuts are needed, even for the rank test over
+arbitrary fields and dimensions. Whether their minors generate the
+defining ideal is a separate question.
+
+For complex four-qubit states, Gharahi, Mancini and Ottaviani
+\cite[Appendix B, Theorem 2(i)]{GMO} show that the largest balanced
+rank occurs at least twice. Cadney et al.~\cite[Theorems 1, 2 and 5]{CHLW}
+study product bounds on four-party ranks. Proposition~\ref{prop:cross}
+propagates the bound two across crossing cuts over any field when each block has rank at least two.
+
+\paragraph{From the criterion to short lists.}
+Section~\ref{sec:log} selects binary linear forms by counting
+the pairs of differences they separate. For the sharp result
+at 64 axes, Section~\ref{sec:construction} gives a construction.
+Sections~\ref{sec:majority}--\ref{sec:fourteen} exclude shorter lists
+even under \eqref{eq:W} alone, without assuming linearity. To see where
+this condition enters, Theorem~\ref{thm:distance} compares separation
+with minimum distance at the same lengths.
+
+\section{Which cuts detect the local obstructions?}\label{sec:tensors}
+
+Keep $n_i\ge2$ and write $[n]=\{0,\ldots,n-1\}$. For $T:\prod_{i\in I}[n_i]\to K$,
+the rows and columns of $M_c(T)$ index assignments on $c^{-1}(1)$
+and $c^{-1}(0)$ respectively. Each entry evaluates $T$ at the combined
+assignment. Put $r_c(T)=\rank M_c(T)$. A tensor passes a list if
+$r_c(T)\le2$ for each listed cut $c$.
+
+\begin{lemma}\label{lem:flat}
+A list is universal if and only if, for every set of tensors,
+whenever all pairwise differences pass, every such difference
+has rank at most two on every cut. To compute $r_c(T)$ one may use full
+assignments $u,v$ as row and column indices and evaluate $T$ at
+\[
+  (u*_c v)_i =
+  \begin{cases}u_i&c(i)=1,\\v_i&c(i)=0.\end{cases}
+\]
+Reversing a cut preserves rank, and a constant cut has rank at most one.
+If there are four functions $f,g,h,q$ on full assignments such that
+\[
+  T(u*_c v)=f(u)g(v)+h(u)q(v)\qquad\text{for all }u,v,
+\]
+then $r_c(T)\le2$. In particular this applies when $T=A+B$ and each
+of $A(u*_c v)$ and $B(u*_c v)$ is a product of a function of $u$ and
+a function of $v$.
+\end{lemma}
+\begin{proof}
+Apply universality to each difference. Conversely, the differences of
+$\{0,T\}$ are $0,T,-T$, and negation preserves rank.
+Restricting full assignments to the two sides repeats rows and columns.
+Extending partial indices by zeros recovers the original matrix as a
+submatrix. Neither operation increases rank. Reversal transposes the
+matrix, and a constant cut gives only one row or one column.
+Two products give a factorization of inner dimension two.
+For a function of two coordinates on the same side, take the other
+factor to be one. Such products remain products under pointwise multiplication.
+\end{proof}
+
+For a coordinate assignment $u$, let $e_i^b(u)=\one_{\{u_i=b\}}$,
+with values in $K$. All products of functions below are pointwise.
+
+\begin{proposition}\label{prop:pairs}
+For four distinct axes put
+\[
+ B_{ij}=e_i^0 e_j^0+e_i^1 e_j^1,\qquad P_{ij,rs}=B_{ij}B_{rs}.
+\]
+The rank $r_c(P_{ij,rs})$ exceeds two exactly when $c$ separates
+both pairs. In that case it is exactly four.
+\end{proposition}
+\begin{proof}
+If $c(i)=c(j)$, the first factor is a single product as in
+Lemma~\ref{lem:flat}. Expand the second factor in its two terms.
+This gives the required upper bound, and the same argument works if
+$c(r)=c(s)$. If both pairs are separated, use the same four full
+assignments $R(b,b')$, $(b,b')\in\{0,1\}^2$, for rows and columns
+of the padded matrix. Set $R(b,b')$ equal to $b$ on $i,j$ and
+to $b'$ on every other axis. The selected entry is one precisely
+when the two bit pairs agree and zero otherwise. This gives the
+identity of order four. Conversely, expanding both factors gives
+four separated products. Stacking their first factors as columns
+and their second factors as rows gives a matrix factorization of
+inner dimension four.
+\end{proof}
+
+\begin{proposition}\label{prop:triple}
+Let $i,j,r$ be distinct with $n_i\ge3$. Define
+\[
+ Q_{i;jr}=B_{ij}e_r^0+e_i^2 e_j^0 e_r^1.
+\]
+Then $r_c(Q_{i;jr})>2$ exactly when $c$ separates $i$ from both $j$
+and $r$. In this case the rank is three.
+\end{proposition}
+\begin{proof}
+When $i,j$ are on the same side, the displayed expression gives two
+products. When $i,r$ are on the same side, use
+\[
+ Q_{i;jr}=(e_i^0e_r^0+e_i^2e_r^1)e_j^0+e_i^1e_r^0e_j^1 .
+\]
+Otherwise, for $t=0,1,2$, use the full assignment with value $t$ at
+$i$, $\one_{\{t=1\}}$ at $j$ and $\one_{\{t=2\}}$ at every other axis.
+Here $t$ is a coordinate index. Using these three assignments for
+both rows and columns of the padded matrix gives the identity of
+order three in either orientation. Expanding $B_{ij}$ shows that
+three products suffice.
+\end{proof}
+
+\paragraph{Two or three axes.}\label{par:tiny}
+With three axes, condition~\eqref{eq:T} characterizes universality.
+Proposition~\ref{prop:triple} gives necessity. Conversely every
+nonconstant cut has a singleton side. Its rank is at most that axis
+dimension by the row count, and \eqref{eq:T} supplies the cut up to
+reversal whenever that dimension is at least three. With two axes
+there is only one nonconstant cut up to reversal. It needs testing
+exactly when both dimensions are at least three, since then a matrix
+can contain an identity block of order three.
+
+\begin{theorem}\label{thm:witness}
+The selected cuts detect every $P_{ij,rs}$ and $Q_{i;jr}$ above, in the
+sense of producing rank greater than two on at least one selected cut
+for each tensor, if and only if \eqref{eq:W} and \eqref{eq:T} hold.
+This criterion is necessary for the implication of
+Theorem~\ref{thm:tensor}.
+\end{theorem}
+\begin{proof}
+The two propositions give the equivalence. Each indicated separation
+can be realized by some cut, so any witness missed by the list violates
+the single-tensor implication.
+\end{proof}
+
+The detecting cut may depend on the witness. The implications are
+\[
+ \text{universal test of Theorem~\ref{thm:tensor}}
+ \quad\Longrightarrow\quad
+ \text{all witnesses detected}
+ \quad\Longleftrightarrow\quad
+ \eqref{eq:W}\text{ and }\eqref{eq:T}.
+\]
+For $d\ge4$ we will reverse the first arrow in Section~\ref{sec:generate}.
+
+\begin{lemma}\label{lem:bound}
+Suppose that \eqref{eq:W} holds. For any pair $i\ne j$, projection to
+$D_{ij}$ is injective on the other $d-2$ rows. If $d\ge4$, all full
+rows are distinct. Under \eqref{eq:T} one can include each endpoint of
+dimension at least three in the projection, for $d\ge4$.
+If any two pairs, even overlapping ones, are separated by some
+common test, one can include both endpoints.
+\end{lemma}
+\begin{proof}
+We apply the projection argument of
+K\"orner and Simonyi \cite[p.~357]{KS} to any fixed pair $i,j$.
+Equality of projections onto $D_{ij}$ of two other rows would contradict \eqref{eq:W}.
+For $d\ge4$ use two other points to see that $D_{ij}$ is nonempty.
+Condition~\eqref{eq:T} distinguishes $i$ from each other row on
+$D_{ij}$ when $n_i\ge3$, and likewise for $j$. The two endpoints differ
+there. Allowing overlapping pairs gives the last assertion directly.
+Thus the number of rows retained cannot exceed $2^{d_{ij}}$.
+\end{proof}
+
+Thus, for every universal list, writing $\epsilon_i=\one_{\{n_i\ge3\}}$,
+we obtain
+\begin{equation}\label{eq:distance}
+ 2^{d_{ij}}\ge d-2+\epsilon_i+\epsilon_j\qquad (i\ne j).
+\end{equation}
+
+\section{Which axes can affect a rank?}\label{sec:active}
+
+We return to the sufficiency question in Theorem~\ref{thm:tensor}.
+Keep $n_i\ge2$ and fix a tensor $T$. Identify each cut with its
+side $S\subseteq I$ labelled one. Write $r_S=r_S(T)$ and let
+$L_S$ denote the square matrix with entries $T(x*_S y)$ as in
+Lemma~\ref{lem:flat}. We call $i$ \emph{active} if $r_{\{i\}}\ge2$.
+
+\begin{lemma}\label{lem:split}
+If $r_S\le1$, then for every $E\subseteq I$,
+\begin{equation}\label{eq:split}
+ r_E=r_{E\cap S}\,r_{E\setminus S}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The zero tensor is immediate. Otherwise every flattening has
+positive rank, by any nonzero entry, so $r_\varnothing=1$.
+The minor of $L_S$ on rows and columns $x,y$ gives
+\begin{equation}\label{eq:swap}
+ T(x)T(y)=T(x*_S y)T(y*_S x).
+\end{equation}
+In particular if $T(z)\ne0$, then
+$T(x*_S y)=T(x*_S z)T(z*_S y)/T(z)$, a product in the two
+indices. Conversely any such product has rank at most one.
+
+To compare ranks without changing the index sets, permute pairs of
+full assignments by the involution
+$\pi(x,y)=(x*_S y,y*_S x)$. We obtain
+\[
+ (L_{E\cap S}\otimes L_{E\setminus S})_{(x,y),(w,t)}
+ =
+ (L_E\otimes L_\varnothing)_{\pi(x,y),\pi(w,t)} .
+\]
+Indeed, apply \eqref{eq:swap} to $x*_{E\cap S}w$ and
+$y*_{E\setminus S}t$. Taking ranks proves \eqref{eq:split}.
+Here the rank of a Kronecker product of square matrices is the
+product of their ranks. Reduce each matrix to diagonal form by
+invertible left and right multipliers. The corresponding Kronecker
+multipliers are invertible by the determinant formula, and the
+nonzero diagonal entries of the product are indexed by pairs
+of nonzero diagonal entries.
+\end{proof}
+
+Deleting an inactive axis from a cut preserves rank. Indeed, take
+$S$ to be that singleton in \eqref{eq:split}. For $T\ne0$ the first
+factor is one, and for $T=0$ all ranks are zero. Thus the rank of
+a cut depends only on its restriction to the active axes.
+
+\begin{lemma}\label{lem:active}
+Suppose $T$ passes a list satisfying \eqref{eq:W}. Every cut that
+separates two active axes has rank at least two.
+\end{lemma}
+\begin{proof}
+Call two axes linked if no cut of rank at most one separates them.
+Every active axis $i$ has a distinct linked partner. Indeed, the
+presence of an active axis implies $T\ne0$. Cuts of rank at most
+one are closed under reversal and intersection, the latter by
+\eqref{eq:split} and positivity. If no partner existed, we could
+exclude each other axis by such a cut containing $i$. Intersecting
+these cuts, starting with $I$, would isolate $i$ with rank at
+most one.
+
+Suppose $r_S\le1$ with active axes $i\in S$ and $j\notin S$.
+Choose partners $u$ of $i$ and $v$ of $j$. Then $u\in S$ and
+$v\notin S$, so \eqref{eq:W} gives a test $E$ separating both
+pairs. Now $E\cap S$ separates $i,u$ and $E\setminus S$ separates
+$j,v$. Both ranks are at least two by linkage, giving $r_E\ge4$
+by \eqref{eq:split}, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:few}
+Suppose $T$ passes a list with distinct binary labels satisfying
+\eqref{eq:T}. If at most three axes are active, every cut has
+rank at most two.
+\end{lemma}
+\begin{proof}
+On the active axes, up to reversal a cut is constant or isolates
+one axis $i$. A constant restriction gives rank at most one.
+The singleton rank is at most $n_i$ by the row count. If $n_i\ge3$
+and two other axes are active, \eqref{eq:T} gives a test isolating
+$i$ among the three. If just one other axis is active, the two
+binary labels are distinct, again giving the required test.
+The rank agrees with that of the test by reversal and deletion of
+inactive axes.
+\end{proof}
+
+\section{Combining two cuts}\label{sec:cross}
+
+Let $S,E$ be cuts and write $A=S\setminus E$, $B=S\cap E$,
+$C=E\setminus S$ and $D=I\setminus(S\cup E)$. Abbreviate unions
+by concatenation. We will use the following implication, illustrated
+in Figure~\ref{fig:cross}.
+
+\begin{proposition}\label{prop:cross}
+Suppose $r_{AB},r_{BC}\le2$ and $r_A,r_B,r_C,r_D\ge2$. Then
+every cut given by a union of the four blocks has rank at most two.
+\end{proposition}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=8mm,y=7mm,font=\small]
+\foreach \x/\t in {0/{AB},5/{BC},10/{AC}}{
+  \begin{scope}[shift={(\x,0)}]
+    \ifnum\x=0 \fill[ink!20] (0,1) rectangle (3,2);\fi
+    \ifnum\x=5 \fill[ink!20] (1.5,0) rectangle (3,2);\fi
+    \ifnum\x=10
+      \fill[ink!20] (0,1) rectangle (1.5,2);
+      \fill[ink!20] (1.5,0) rectangle (3,1);
+    \fi
+    \draw (0,0) rectangle (3,2) (1.5,0) -- (1.5,2) (0,1) -- (3,1);
+    \node at (.75,1.5) {$A$}; \node at (2.25,1.5) {$B$};
+    \node at (.75,.5) {$D$}; \node at (2.25,.5) {$C$};
+    \node at (1.5,-.55) {$r_{\t}\le2$};
+  \end{scope}
+}
+\node at (4,1) {and};
+\node at (9,1) {$\Longrightarrow$};
+\end{tikzpicture}
+\caption{The four blocks, with the row side of each cut shaded.
+Assuming the four individual block ranks are at least two, the
+two cuts on the left control the diagonal pair on the right and
+each individual block.}
+\label{fig:cross}
+\end{figure}
+
+Work first with an array $F(a,b,c,e)$ over a common finite index
+set $J$. Thus $r_{AB}$ uses row index $(a,b)$ and column index
+$(c,e)$. View the array as a grid of slices
+$X_{bc}=(F(a,b,c,e))_{a,e}$. The $BC$ bound puts all slices in a
+space of dimension at most two. The proof turns this restriction
+into a way to exchange $b$ and $c$ in a rank factorization.
+
+The four lower bounds play two different roles. First, $r_A,r_D\ge2$
+rule out a common column or row direction across all slices. This
+lets us find a pivot by contracting separately in $b$ and $c$.
+Next, $r_B,r_C\ge2$ make two families of contracted slices span
+the entire slice space. That is what allows the exchange.
+
+\begin{lemma}\label{lem:pivot}
+If $r_{BC}\le2$ and $r_A,r_D\ge2$, then some $s,t\in K^J$ give
+a matrix
+\[
+ M=\sum_{b,c}s_b t_c X_{bc}
+\]
+with a nonzero minor of order two.
+\end{lemma}
+\begin{proof}
+Suppose all such minors vanish. Taking coordinate vectors
+$s=e_b$ and $t=e_c$ shows that they vanish on each $X_{bc}$. For a fixed minor $m$ of order two write
+\[
+  [P,Q]_m=m(P+Q)-m(P)-m(Q).
+\]
+This polarization is symmetric and bilinear by expansion, even in
+characteristic two. Our aim is to find two slices with a nonzero
+pairing and then realize their sum by a permitted contraction.
+
+\emph{Finding two slices with nonzero pairing.}
+Choose $P=X_{bc}$ with $p=P_{ik}\ne0$, possible since $r_A\ge2$.
+There are $Q=X_{b'c'}$ and indices $a,r$ such that
+\[
+ U_j=p Q_{aj}-P_{ak} Q_{ij}\quad\text{satisfies}\quad U_r\ne0 .
+\]
+Otherwise the $A$ flattening multiplied by $p$ would be an outer
+product with first factor $(P_{ak})_a$. Since all minors of order
+two of $P$ vanish, $Q$ cannot be a multiple of $P$. These two
+slices span all slices, viewed as rows of the $BC$ flattening.
+Indeed a second column can be chosen with $(i,k)$ to give a
+nonzero minor on the two rows, since otherwise they would be
+proportional. Interpolation on those columns recovers every row
+by vanishing of the minors of order three.
+
+If $[P,Q]_m=0$ for every $m$, we have, for every $j,h$,
+\[
+ p U_j=P_{ij} U_k,\qquad U_r Q_{hj}=U_j Q_{hr}.
+\]
+Indeed, for the minor $m$ on rows $i,a$ and columns $k,j$,
+\begin{equation}\label{eq:polar}
+ pU_j-P_{ij}U_k=p[P,Q]_m-Q_{ik}m(P).
+\end{equation}
+The second identity
+uses the minors of $Q$ on columns $r,j$ with row pairs $a,h$
+and $i,h$. Thus
+\[
+ U_r p Q_{hj}=p U_j Q_{hr}=P_{ij}U_k Q_{hr}=U_r P_{ij}Q_{hk}.
+\]
+Cancel $U_r$. The same relation $p P_{hj}=P_{ij}P_{hk}$ holds
+for $P$, hence for every slice in place of $Q$.
+This would make the $D$ flattening have rank at most one.
+We have found a minor $m$ with $[P,Q]_m\ne0$.
+
+\emph{Making the two choices independently.}
+Any two slices sharing either index have zero pairing, since their
+sum is a permitted contraction. Each cross term $X_{bc'}$ and
+$X_{b'c}$ therefore pairs to zero with both $P$ and $Q$.
+Such a slice must vanish. In fact it is a linear combination of
+$P,Q$, and the two pairings recover its two coefficients up to
+the nonzero factor $[P,Q]_m$, since
+$[P,P]_m=[Q,Q]_m=0$. Taking $s=e_b+e_{b'}$ and
+$t=e_c+e_{c'}$ now gives $M=P+Q$, with
+$m(M)=[P,Q]_m\ne0$. This contradiction uses no division by two.
+\end{proof}
+
+\begin{lemma}\label{lem:propagation-pivot}
+In the four-index setting above, suppose $r_{AB},r_{BC}\le 2$
+and $r_B,r_C\ge 2$.
+If some $s,t\in K^J$ give a matrix
+$M=\sum_{b,c}s_b t_c X_{bc}$ with a nonzero minor of order two,
+then $r_A,r_B,r_C,r_D,r_{AC}\le 2$.
+\end{lemma}
+
+\begin{proof}
+Let $I_0=(i,j)$ and $L=(k,l)$ be the ordered row and column pairs of
+the chosen minor, and put $N=M_{I_0,L}$. We will recover $X_{bc}$ from
+the two families
+\[
+ P_b=\sum_c t_c X_{bc},\qquad Q_c=\sum_b s_b X_{bc}.
+\]
+The model is the skeleton decomposition through a nonsingular
+submatrix. For matrices $X,Y$, take the columns $L$ of $X$ and
+the rows $I_0$ of $Y$ and join them through the inverse pivot,
+\[
+ g(X,Y)=X_{*,L}N^{-1}Y_{I_0,*}=R(X)S(Y).
+\]
+Here the stars in the subscripts denote all rows or all columns.
+Thus $S(Y)$ consists of rows
+$i,j$ of $Y$, and row $a$ of $R(X)$ is
+\[
+ \frac{1}{\det N}\bigl(
+ X_{ak}M_{jl}-X_{al}M_{jk},\
+ M_{ik}X_{al}-M_{il}X_{ak}\bigr).
+\]
+We will show that the bilinear map $g$ has $M$ as a two-sided
+identity on the slice space. In dimension at most two this forces
+symmetry. The values of $g$ may be viewed in the ambient matrix
+space throughout, so the argument needs no closure assumption.
+
+Adjoin a value $*$ to each of $b,c$ in the $AB$ flattening, taking
+the indicated linear combinations of rows and columns. The blocks
+at $(b,*)$, $(*,c)$ and $(*,*)$ are $P_b,Q_c,M$, respectively.
+These additions amount to left and right multiplication,
+so the enlarged matrix still has rank at most two. Its rows
+$(i,*),(j,*),(a,b)$ and columns $(*,k),(*,l),(c,e)$ give
+\begin{equation}\label{eq:augment}
+ \det\begin{pmatrix}
+  N & (Q_c)_{I_0,e} \\
+  (P_b)_{a,L} & (X_{bc})_{ae}
+ \end{pmatrix}=0 .
+\end{equation}
+Expanding this determinant and dividing by $\det N$ gives
+\begin{equation}\label{eq:recover-blocks}
+ X_{bc}=g(P_b,Q_c).
+\end{equation}
+
+Set $U=\operatorname{span}\{X_{bc}: b,c\in J\}$. This is the row
+space of the $BC$ flattening, so $\dim U\le 2$. By
+\eqref{eq:recover-blocks}, the row indexed by $b$ in the $B$
+flattening is the image of $P_b$ under the linear map
+$X\mapsto (g(X,Q_c)_{ae})_{a,c,e}$. Hence
+\begin{equation}\label{eq:span-rows}
+ 2\le r_B\le\dim\operatorname{span}\{P_b:b\in J\}\le\dim U\le 2 .
+\end{equation}
+The map $Y\mapsto(g(P_b,Y)_{ae})_{a,b,e}$ gives the same inequalities
+for $r_C$ and the $Q_c$. Thus each family spans $U$.
+
+Summing \eqref{eq:recover-blocks} against $s_b$ or $t_c$ gives
+$g(M,Q_c)=Q_c$ and $g(P_b,M)=P_b$. By linearity,
+\begin{equation}\label{eq:unit-blocks}
+ g(M,X)=X=g(X,M)\qquad(X\in U).
+\end{equation}
+Consequently
+\begin{equation}\label{eq:unit-symmetry}
+ g(X,Y)=g(Y,X)\qquad(X,Y\in U).
+\end{equation}
+Indeed, if $X$ is a multiple of $M$, use \eqref{eq:unit-blocks}.
+Otherwise $X,M$ form a basis of $U$, since $M\ne 0$. The two linear
+maps in $Y$ agree at both basis vectors.
+
+Equations \eqref{eq:recover-blocks}, \eqref{eq:unit-blocks}
+and \eqref{eq:unit-symmetry} yield
+\[
+ X_{bc}=R(M)S(X_{bc})=R(X_{bc})S(M)=R(Q_c)S(P_b).
+\]
+Each product gives a sum of two outer products. The first
+factorization separates $a$ from
+$(b,c,e)$, the second separates $e$ from $(a,b,c)$, and the third
+separates $(a,c)$ from $(b,e)$. This proves the three rank bounds.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:cross}]
+Take $J$ to be the set of all full assignments. Define
+\[
+ F(a,b,c,e)=T\bigl((b*_E a)*_S(c*_E e)\bigr).
+\]
+In this expression the entries on $A,B,C,D$ are supplied by
+$a,b,c,e$, respectively. Each of the seven flattenings indexed
+by $A,B,C,D,AB,BC,AC$ has the same rank as the corresponding
+flattening of $T$. Indeed, use the padded matrix of
+Lemma~\ref{lem:flat}. Repeating its row assignment on all row
+blocks and its column assignment on all column blocks realizes
+it as a submatrix of the array flattening. Conversely, combining
+the row assignments on their prescribed blocks and doing the
+same for the columns gives the array flattening by selection
+with repetition from the padded matrix. Both operations are
+rank nonincreasing.
+
+Lemma~\ref{lem:pivot} supplies a contraction for
+Lemma~\ref{lem:propagation-pivot}. We conclude that the four
+individual block ranks and $r_{AC}$ are at most two.
+Up to reversal, every nonconstant union of blocks is one of
+$A,B,C,D,AB,BC,AC$. Constant cuts have rank at most one.
+\end{proof}
+
+\section{Generating all cuts}\label{sec:generate}
+
+Two cuts \emph{cross} when all four intersections of their sides
+are nonempty. For background on families of sets closed under
+operations on crossing pairs see Bui-Xuan
+\cite[Definitions 2.13 and 3.1]{BX}. We need the following
+direct generation argument.
+
+\begin{lemma}\label{lem:closure}
+On a finite set of at least four points, let $\mathcal G$ contain
+the constant cuts and all tests from a list satisfying \eqref{eq:W}.
+Suppose $\mathcal G$ is closed under reversal and every Boolean
+combination of two crossing members. Then $\mathcal G$ contains
+all cuts.
+\end{lemma}
+\begin{proof}
+We identify cuts with their sides labelled one. Two members
+including a common point and excluding a common point have
+intersection and union in $\mathcal G$. Indeed, they either
+cross or are nested.
+
+First prescribe the labels $1,1,0,0$ on four distinct points
+$x,y,z,u$. Take tests for the two pairs $(x,z),(y,u)$ and for
+$(x,u),(y,z)$, each oriented to include $x$. If either includes
+$y$, it has the required labels. Otherwise the two tests give
+the patterns $11,00,01,10$ on $x,y,z,u$, respectively. They
+cross, and testing equality of their bits gives the desired cut.
+
+Fix $x,y$ and a point $u$ outside this pair. As $z$ ranges over
+the other points, intersect the cuts just obtained. There is at
+least one such $z$. Each cut includes $x$ and excludes $u$, so
+the intersection belongs to $\mathcal G$ and is exactly $\{x,y\}$.
+Finally, for any nonempty proper side choose $x$ inside and $u$
+outside. To obtain $\{x\}$ intersect $\{x,y\}$ and $\{x,z\}$ for
+distinct $y,z$ outside $\{x,u\}$. Now take successive unions with
+$\{x,y\}$ for the other desired points $y$, always including $x$
+and excluding $u$.
+\end{proof}
+
+\begin{proposition}\label{prop:many}
+Suppose $T$ has at least four active axes.
+If $T$ passes a list satisfying \eqref{eq:W}, every cut has
+rank at most two.
+\end{proposition}
+\begin{proof}
+Let $\mathcal G$ consist of cuts on the active axes that
+extend to cuts of rank at most two. It contains the constants and
+the restricted tests, and is closed under reversal. The restricted
+tests still satisfy \eqref{eq:W}.
+
+If two members cross, take their extensions of rank at most two.
+Each of the four blocks contains an active axis and excludes
+another. By Lemma~\ref{lem:active} its rank is at least two.
+Proposition~\ref{prop:cross} now supplies the required Boolean
+combinations. Lemma~\ref{lem:closure} gives all cuts on the active
+axes. Since rank is unchanged by relabelling the inactive axes,
+every cut on $I$ has rank at most two.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:tensor}]
+Assume \eqref{eq:W} and \eqref{eq:T}, and take any passing tensor.
+Proposition~\ref{prop:many} handles the case of at least four
+active axes. For at most three, the binary labels are distinct
+by Lemma~\ref{lem:bound} since $d\ge4$, so Lemma~\ref{lem:few}
+applies. This is the only use of \eqref{eq:T} in the sufficiency proof.
+Lemma~\ref{lem:flat} also gives the assertion for differences. Together with
+Theorem~\ref{thm:witness} this proves both equivalences.
+\end{proof}
+
+\section{How many tests are needed?}\label{sec:log}
+
+Theorem~\ref{thm:tensor} reduces this question to the choice of binary
+rows. We first consider the strongest requirement
+\begin{equation*}\tag{S}\label{eq:S}
+ D_{ij}\cap D_{rs}\ne\varnothing\quad\text{for }i\ne j,\ r\ne s .
+\end{equation*}
+It implies both \eqref{eq:W} and \eqref{eq:T}. When all dimensions
+are at least three the converse holds. Indeed \eqref{eq:T} covers
+shared endpoints, and pairs repeated up to reversal are separated
+by distinctness of the rows. Thus \eqref{eq:S} is exactly the criterion
+for a list to work for all allowed dimensions at once.
+
+\begin{lemma}\label{lem:monotone}
+The set of possible lengths of universal lists depends only on $d$
+and $g=\#\{i:n_i\ge3\}$. Decreasing either or both parameters within
+$4\le d$ and $0\le g\le d$ can only enlarge this set. These statements
+hold whether or not constant cuts are allowed.
+\end{lemma}
+\begin{proof}
+Embed the smaller set of axes into the larger, mapping its $g$
+axes of dimension at least three to distinct axes of dimension
+at least three. Map the remaining axes injectively to unused
+positions. Restriction preserves \eqref{eq:W} and every required
+instance of \eqref{eq:T}. In particular we may change the field.
+Some columns may become constant, but distinct rows guarantee
+at least one nonconstant column. Replace all constant columns by
+copies of it. No separation is lost. This replacement also
+preserves \eqref{eq:S}.
+\end{proof}
+
+\paragraph{A lower bound by deletion.}
+If every two rows differ in more than $t$ columns, deleting any
+$t$ columns leaves distinct rows. Hence $d\le2^{k-t}$ and
+$k\ge m+t$ for $m=\lceil\log_2 d\rceil$.
+Lemma~\ref{lem:bound} permits $t=\lceil\log_2(d-2)\rceil-1$
+under \eqref{eq:W}, or $t=m-1$ under \eqref{eq:S}.
+
+\paragraph{Choosing the cuts.}
+Assign distinct points of $V=\mathbb F_2^m$ to the axes.
+Each linear form $x\mapsto a\cdot x$ gives a cut separating
+exactly the pairs on whose difference it takes value one.
+A form \emph{covers} $(u,v)$ if it takes value one on both.
+For \eqref{eq:S} it suffices to cover all ordered pairs of nonzero
+vectors, including repetitions. Kabatiansky
+\cite[pp.~60--61, eqs.~(2)--(4), Russian original]{Kab}
+uses this criterion to count generator matrices. We choose forms greedily.
+
+\begin{lemma}\label{lem:quarter}
+Some form covers at least a quarter of any set of such pairs.
+\end{lemma}
+\begin{proof}
+Fix $(u,v)$. Some form takes value one on $u$, and some form
+takes value one on $v$, by choosing nonzero coordinates.
+If neither works for both, their sum does. Thus the map
+$a\mapsto (a\cdot u,a\cdot v)$ has a nonempty fibre at $(1,1)$.
+Each nonempty fibre injects into that one by translation,
+subtracting a representative and adding a representative over
+$(1,1)$. There are at most four fibres. Thus at least a quarter
+of the forms cover the fixed pair. Summing over the pairs and
+averaging over the forms gives the claim.
+\end{proof}
+
+\begin{proposition}\label{prop:parity}
+For $m\ge2$ and $d\le2^m$, a list of $k$ cuts satisfying
+\eqref{eq:S} exists whenever
+\begin{equation}\label{eq:greedy}
+  3^k(2^m-1)^2 < 2\cdot4^k .
+\end{equation}
+This holds in particular for $k=5m-2$.
+\end{proposition}
+\begin{proof}
+At each step choose a form as in Lemma~\ref{lem:quarter}
+for the still uncovered pairs. After $k$ steps there remain
+at most $(3/4)^k(2^m-1)^2$ pairs. If any off-diagonal pair
+remains then its reverse also remains. If $(u,u)$ remains,
+then $(u,v)$ remains for every nonzero $v$, and some $v\ne u$
+exists since $m\ge2$. Thus fewer than two remaining pairs
+means none. Every two nonzero differences are therefore covered.
+Finally $4\cdot3^5<4^5$ gives $3^{5m}2^{2m}<4^{5m}$.
+Reducing the exponent $5m$ by two in the ratio $(3/4)^{5m}$
+multiplies it by $16/9<2$, giving \eqref{eq:greedy}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:log}]
+Deletion gives the lower bounds. Proposition~\ref{prop:parity}
+and replacement of constant cuts give one list for all fields
+and dimensions. Thus the minimum exists. By Lemma~\ref{lem:monotone}
+the minimum length for larger parameters remains feasible for
+smaller ones, proving monotonicity.
+Since $1\le\log_2 d\le m<\log_2 d+1$, our estimates
+imply $\log_2 d\le\tau(d,g)\le10\log_2 d$, even if the field and
+the dimensions vary with $d$.
+\end{proof}
+
+Borello, Schmid and Scotti \cite[Theorem 3.12]{BSS} give a
+probabilistic existence bound for binary linear codes with intersecting
+supports of nonzero words. Our lower bound allows arbitrary binary
+labels. We make no claim of an optimal logarithmic constant.
+
+\section{Exact counts through eight axes}\label{sec:small}
+
+Even at five axes the answer depends on how many dimensions exceed
+two. Table~\ref{tab:small} records the full dependence for $4\le d\le8$.
+
+\begin{table}[htb]
+\centering
+\begin{tabular}{@{}c*{9}{c}@{}}
+\toprule
+ &\multicolumn{9}{c}{$g$}\\
+\cmidrule(l){2-10}
+$d$ &0&1&2&3&4&5&6&7&8\\
+\midrule
+4 &2&3&3&3&3\\
+5 &4&5&5&5&5&6\\
+6 &4&5&5&6&6&6&6\\
+7 &6&6&6&6&6&6&6&6\\
+8 &6&6&6&6&6&6&6&6&6\\
+\bottomrule
+\end{tabular}
+\caption{The minimum $\tau(d,g)$ over any field, with $g$ axes of
+dimension at least three. Blank cells have $g>d$.}
+\label{tab:small}
+\end{table}
+
+\begin{lemma}\label{lem:anchors}
+Suppose a binary array satisfying \eqref{eq:W} has at least five rows. If three
+of the rows each have distance at least three from every other
+row, then there are at least six columns.
+\end{lemma}
+\begin{proof}
+All rows are distinct by Lemma~\ref{lem:bound}. Assume at most five columns and choose any fourth row. In each
+triple of these four rows, the sum of the three distances is
+even, since a column contributes zero or two. The sum is therefore
+at least ten. Summing over the four triples counts each distance
+twice, so the six distances total at least twenty. Each column
+contributes at most four, with equality only for a balanced split.
+Thus every column is balanced, and the fourth bit is the sum
+modulo two of the first three. Two different fourth rows are
+impossible.
+\end{proof}
+
+\begin{proposition}\label{prop:small}
+The minima for $4\le d\le8$ are given by Table~\ref{tab:small}.
+\end{proposition}
+\begin{proof}
+For the upper bounds, use the following arrays. Each entry is
+a row written as an integer with $k$ binary digits, least significant
+bit first. In each line use the first $g$ positions for the axes
+of dimension at least three.
+\[
+\begin{array}{c@{\qquad}c@{\qquad}c@{\qquad}l}
+d&g&k&\text{rows}\\ \hline
+4&0&2&0,1,2,3\\
+4&4&3&0,3,5,6\\
+6&0&4&0,3,5,10,12,15\\
+5&4&5&3,12,21,26,0\\
+6&2&5&21,26,0,3,12,15\\
+8&8&6&0,21,38,51,56,45,30,11
+\end{array}
+\]
+For each ordered quadruple of distinct positions, the two
+differences of the first and last pairs have a common nonzero
+bit, taking differences modulo two in each digit. The same check
+works for pairs sharing one of the first $g$ positions. These
+finite substitutions are verified by \lean{small\_arrays}.
+Restriction as in Lemma~\ref{lem:monotone} supplies the other entries.
+For eight points, a six-cut example already appears in
+Condon et al.~\cite[Example~3.5]{CCSS}.
+
+For the lower bounds, Theorem~\ref{thm:log} gives at least two
+tests at four axes and at least four at five or six axes.
+If $d=4$ and $g>0$, fix an axis $i$ of dimension at least three.
+By \eqref{eq:distance} each other row must differ from $x_i$
+in at least two columns. With only two columns all three would
+be identical.
+
+For $d\ge5$ and $g>0$, retain five axes including such an $i$.
+Suppose there are at most four tests. Pad to four with constants
+and reverse columns to make $x_i=0$. Here is the complete finite
+check for the other four words $a,b,c,e$. For words $u,v$ write
+$u\sim v$ if they share a one. Write $M(u,v,w)$ for
+\[
+ u\sim(v+w),\qquad v\sim(u+w),\qquad w\sim(u+v),
+\]
+where addition is bitwise modulo two. Run $a,b,c,e$ independently
+over the sixteen four-bit words. Require all six pairs of these
+words to satisfy $\sim$, which is \eqref{eq:T} at $i$.
+Require $M$ for each of their four triples, which is
+\eqref{eq:W} on quadruples containing $i$. Finally require
+\[
+ (a+b)\sim(c+e),\quad(a+c)\sim(b+e),\quad(a+e)\sim(b+c).
+\]
+No tuple passes. The declaration \lean{four\_bit\_exclusion}
+checks these predicates by kernel reduction, with no symmetry
+assumptions. Thus five tests are necessary.
+
+Finally \eqref{eq:distance} supplies three rows as in
+Lemma~\ref{lem:anchors} if $d=5$ and $g=5$, if $d=6$ and
+$g\ge3$, or whenever $d\ge7$. In those cases three rows have
+$2^{d_{ij}}\ge5$ against every other row. This gives the
+remaining lower bounds.
+\end{proof}
+
+\section{Fifteen columns}\label{sec:construction}
+
+We now separate the problem on binary arrays from the tensor
+argument. Here $d$ can be any number of points. The exact bounds
+coincide for the weakest and strongest separation requirements.
+
+\begin{theorem}\label{thm:max}
+For $k=15$, an array satisfying \eqref{eq:W} exists exactly when $d\le64$.
+The same equivalence holds for \eqref{eq:S}. For $k\le14$,
+condition~\eqref{eq:W} implies $d\le63$. In particular, with $64$ points
+the minimum number of cuts is $15$ in both problems.
+\end{theorem}
+
+Kabatiansky \cite[p.~61, Russian original]{Kab} treats separation
+with and without repeated endpoints. Both \eqref{eq:W} and \eqref{eq:S}
+require separation \emph{within} each pair. We seek exact finite bounds
+at fifteen columns and at $64$ rows.
+Lemma~\ref{lem:condon} relates \eqref{eq:S} to the two-set case of the reduction
+to pairs in Condon, Coskey, Serafin and Stockdale
+\cite[Definitions 3.1 and 3.3 and the observation after 3.3]{CCSS}.
+
+Bartoli and Borello \cite[Example 4.1 and Table 1]{BB} give a
+binary linear construction by concatenation. Chubenko and Kurz
+\cite[p.~13]{CK} treat the minimum length for binary linear
+minimal codes of dimension six, and the linear intersecting-code
+table of Borello, Schmid and Scotti \cite[Table 2]{BSS} gives
+length fifteen in that dimension. Theorem~\ref{thm:max} shows that
+the same length remains optimal when arbitrary binary arrays are
+allowed and only disjoint pairs must be separated.
+
+The distance bound in Lemma~\ref{lem:bound} requires distance at
+least six for either 64 or 65 rows. The distinction between
+separation and distance is substantial. At length fifteen the
+distance requirement alone allows twice as many rows as \eqref{eq:W}.
+At length fourteen even the exact distance distribution we derive
+below occurs in a binary array. We will need both the inequalities
+from Delsarte's method \cite[eq.~(23)]{Sch} and the projections
+forced by \eqref{eq:W}.
+
+\begin{lemma}\label{lem:condon}
+An array satisfies \eqref{eq:S} if and only if, whenever some cut is
+nonconstant on each of two subsets of $I$, some column of the array
+is nonconstant on each of them.
+\end{lemma}
+\begin{proof}
+A cut nonconstant on each subset supplies a separated pair in each,
+so \eqref{eq:S} suffices. Conversely any two pairs can be separated
+simultaneously. For overlapping pairs isolate a common endpoint.
+For disjoint pairs put one endpoint of each on the same side and the
+other two on the opposite side. Apply the stated property to the
+two pairs as subsets.
+\end{proof}
+
+The construction concatenates a $[5,3,3]$ MDS outer code over
+$\mathbb F_4$ with the binary $[3,2,2]$ simplex code, as in
+\cite[Example~4.1]{BB}. The outer distance forces a common symbol
+position for two pairs. The inner distance then forces a common bit.
+We use bit coordinates to check both statements directly.
+
+\begin{proposition}\label{prop:construction}
+There is an array of $64$ binary rows of length $15$ satisfying
+\eqref{eq:S}.
+\end{proposition}
+\begin{proof}
+Use the four symbols $00,01,10,11$. Let $+$ denote bitwise exclusive
+or, and write $R(u,v)=(v,u+v)$. For each triple of symbols $(a,b,c)$
+form the five symbols
+\begin{equation}\label{eq:outer}
+ a,\quad c,\quad a+b+c,\quad a+Rb+R^2c,\quad a+R^2b+Rc.
+\end{equation}
+With $(u,v)=u+v\omega$ and $\omega^2=\omega+1$, $R$ is multiplication
+by $\omega$. Thus \eqref{eq:outer} evaluates $a+bx+cx^2$ at
+$0,\infty,1,\omega,\omega^2$, taking $c$ at infinity.
+
+Two different inputs differ in at least three output positions.
+The difference $(00,10,00)$ attains three.
+Here is a direct finite check. The map preserves bitwise addition by
+the rule for $R$, so it suffices to check nonzero input differences.
+For each of the $4^3$ triples, skip $(00,00,00)$ and compare the
+five expressions in \eqref{eq:outer} with $00$. The sum of the five
+indicators of inequality is at least three in each case.
+The declaration \lean{outer\_weight} verifies these substitutions
+by kernel reduction.
+
+Given two pairs, each consisting of distinct inputs, there is thus
+a position where both pairs differ, since two sets of size at least
+three in a five-element set
+intersect. Replace every symbol $(u,v)$ by the three bits
+$(u,v,u+v)$. Two unequal symbols differ in two of the three bits,
+so any two pairs of unequal symbols have a common separating bit.
+At the common symbol position, this bit separates both input pairs,
+proving \eqref{eq:S}. The checks are \lean{inner\_distance} and
+\lean{inner\_intersects}.
+\end{proof}
+
+For $d\le64$ select any $d$ rows. This preserves \eqref{eq:S},
+so Theorem~\ref{thm:tensor} supplies universal tests whenever
+$d\ge4$. To prove optimality we use only \eqref{eq:W}.
+
+\subsection{What minimum distance permits}
+
+\begin{theorem}\label{thm:distance}
+With minimum distance at least six, a binary array of length $14+h$
+has at most $64\cdot 2^h$ rows for $h\ge0$. Equality is attained
+for $h=0,1,2$. In particular there are nonlinear arrays of sizes
+$64\times14$ and $65\times15$ with minimum distance six. In the first,
+each row has $42,7,14$ neighbours at distances $6,8,10$, respectively.
+Both arrays fail \eqref{eq:W}.
+\end{theorem}
+
+For minimum distance six alone, Best et al.~\cite[1976 report, Table~1,
+p.~23]{Best} list the maxima $64,128,256$ at lengths $14,15,16$.
+We prove these values directly to compare them with the bounds under
+\eqref{eq:W} in Theorem~\ref{thm:max}. We obtain the examples by shortening a
+code with the parameters of the Nordstrom--Robinson code. For Snover's
+classification of binary $(16,256,6)$ codes up to equivalence, see
+\cite[Introduction]{GP}. The proof uses no classification.
+
+\begin{proof}[Construction for Theorem~\ref{thm:distance}]
+Represent a length-sixteen row by an integer, reading bits from the
+least significant end. Form $A_a$ for $0\le a<32$ by taking the
+exclusive or of the following masks selected by the five bits of $a$,
+in order from low to high,
+\[
+ 52428,\quad61680,\quad65280,\quad43690,\quad65535 .
+\]
+For $0\le b<8$ take $B_b$ from the ordered list
+\[
+ 0,\quad27328,\quad50848,\quad9448,\quad29224,\quad47176,
+ \quad7816,\quad23648 .
+\]
+Write $\oplus$ for exclusive or and give row $8a+b$ the value
+$A_a\oplus B_b$. Since $A_a\oplus A_{a'}=A_{a\oplus a'}$, it suffices
+to check the weights of $A_a\oplus B_b\oplus B_{b'}$, skipping
+$a=0$ with $b=b'$. In each case at least six bits are set. This
+finite check is \lean{mask\_weight}. The kernel counts bits by
+adding the low bit and continuing with the quotient by two, for
+sixteen steps.
+
+Shorten twice, each time retaining rows with initial bit zero and
+deleting that bit. The first step retains exactly $a<16$, the
+second exactly $a<8$. Distances between retained rows are unchanged.
+This gives $128$ rows of length $15$ and $64$ of length $14$. For
+the $65$-row example keep rows $0$ through $64$ after the first step.
+Rows $0,1$ have distance six throughout.
+
+In both examples the sum of rows $1,2$ modulo two is absent, and
+no column separates both pairs $(0,1)$ and $(2,55)$. These two
+checks by substitution are \lean{short\_nonlinear} and
+\lean{short\_missed}. We prove the upper bound in
+Section~\ref{sec:fourteen}, immediately after
+Proposition~\ref{prop:distribution}, which gives the distance counts.
+\end{proof}
+
+\paragraph{How separation changes the bounds.}
+A projection onto $D_{ij}$ already gives a minimum distance bound.
+With $65$ points, a pair at distance six leaves $63$ rows for $64$ patterns. This forces the endpoints to agree with a
+majority vote on every two columns in $D_{ij}$. Counting incidences at the endpoints now
+bounds the number of pairs at distance six. A distance polynomial gives a lower bound
+that contradicts it. For $64$ points and $14$ columns a different
+polynomial forces a precise distribution. A second projection then has
+too few available patterns.
+
+\section{The majority rule for 65 rows}\label{sec:majority}
+
+Suppose that $d=65$ and \eqref{eq:W} holds. We keep $k$ arbitrary
+until Proposition~\ref{prop:upper}. Since $d-2=63>2^5$, Lemma~\ref{lem:bound} gives
+$d_{ij}\ge6$ when $i\ne j$. Call a pair at distance six an
+\emph{edge}, and write
+\begin{equation}\label{eq:N}
+ N=\sum_{i,j\in I}\one_{\{d_{ij}=6\}}
+\end{equation}
+for the number of ordered edges. We will bound $N$ by controlling
+the edges incident to a given row that use a given column.
+
+\subsection{Voting on two columns}
+For $a,b\in H$, each row votes according to whether its bits in $a,b$
+are equal or different. Let
+\[
+ W_i(a)=\{b\in H:\text{at least 33 rows vote as row }i
+                 \text{ does on }a,b\}.
+\]
+In particular $a\in W_i(a)$.
+
+\begin{lemma}\label{lem:vote}
+Let $ij$ be an edge, put $D=D_{ij}$ and take $a\in D$.
+The two endpoints are in the majority for every vote on $a,b$ with
+$b\in D$. Moreover,
+\begin{equation}\label{eq:count}
+ W_i(a)\cap W_j(a)=D,\qquad W_i(a)\cup W_j(a)=H,\qquad
+ |W_i(a)|+|W_j(a)|=k+6 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $b\in D$ the endpoints vote alike since both bits change.
+If $a=b$ the vote is unanimous. Otherwise the rows voting the
+opposite way are distinct from both endpoints. Their projections to
+$D$ are distinct by Lemma~\ref{lem:bound}. Among these rows, the bit
+at $a$ determines the bit at $b$ since their votes are the same.
+Consequently they remain distinct on $D\setminus\{b\}$, so there are
+at most $2^5=32$ such rows. The endpoints have won the vote.
+If $b\notin D$, precisely one of the bits changes, and the two
+endpoints vote differently. Exactly one of their votes is in the
+majority. This proves both set identities, and the cardinalities sum
+to $k+6$.
+\end{proof}
+
+The point of voting is that $W_i(a)$ is fixed before one chooses a
+neighbour of $i$. Every edge through $i$ using $a$ must fit inside
+that same set. Figure~\ref{fig:vote} shows how to choose the endpoint
+at which this restriction is useful.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=0.59cm,y=0.65cm,font=\small]
+\fill[ink!10] (4,1.08) rectangle (10,1.92);
+\fill[ink!10] (4,.08) rectangle (10,.92);
+\draw[very thick,ink] (0,1.08) rectangle (10,1.92);
+\draw[thick] (4,1.08)--(4,1.92) (10,.08)--(10,.92);
+\draw[dashed,very thick] (4,.08) rectangle (15,.92);
+\node[left] at (0,1.5) {$W_i(a)$};
+\node[left] at (0,.5) {$W_j(a)$};
+\node at (2,1.5) {$4$};
+\node at (7,1.5) {$6$};
+\node at (7,.5) {$6$};
+\node at (12.5,.5) {$5$};
+\node at (7,2.52) {$D_{ij}\ni a$};
+\node at (2,2.52) {$i$ only};
+\node at (12.5,2.52) {$j$ only};
+\node[right,ink] at (15,1.5) {$4+6=10$};
+\node[right] at (15,.5) {$6+5=11$};
+\end{tikzpicture}
+\caption{A schematic split in \eqref{eq:count} at $k=15$. The six central
+columns belong to both sets. In this illustration $|W_i(a)|=10$ and
+$|W_j(a)|=11$, so we count the incidence at $(i,a)$ in
+Proposition~\ref{prop:upper}.}
+\label{fig:vote}
+\end{figure}
+
+\subsection{A packing at the smaller endpoint}
+
+\begin{lemma}\label{lem:packing}
+Fix $i,a$ with $|W_i(a)|\le10$. At most three neighbours $j$ of
+$i$ have $a\in D_{ij}$.
+\end{lemma}
+\begin{proof}
+Put $W=W_i(a)$ and $w=|W|$. Each such neighbour provides a six-element
+set $F_j=D_{ij}\subseteq W$ containing $a$. For two distinct neighbours,
+\begin{equation}\label{eq:triangle}
+ 2|F_j\cup F_\ell|=d_{ij}+d_{i\ell}+d_{j\ell}\ge18 .
+\end{equation}
+Indeed each column contributing to the union contributes twice to the
+sum, since its three bits take exactly two values. Put $P_j=W\setminus
+F_j$. These sets have size $w-6$, lie in $W\setminus\{a\}$ and meet
+pairwise in at most $w-9$ points. If there were four of them their
+union would have size at least
+\[
+ 4(w-6)-6(w-9)=30-2w\ge10.
+\]
+For this lower bound, add the sets one at a time and subtract at each
+step the sum of the intersections with all earlier sets. The available
+space has size $w-1\le9$.
+\end{proof}
+
+\begin{proposition}\label{prop:upper}
+If $k=15$, then $N\le65\cdot15$.
+\end{proposition}
+\begin{proof}
+For an edge $ij$, let $C_{ij}$ count the columns $a\in D_{ij}$ for
+which $|W_i(a)|\le10$. Put $C_{ij}=0$ for a nonedge.
+Since $k+6=21$, at each $a\in D_{ij}$ at least one endpoint meets
+the size bound by \eqref{eq:count}. Thus $C_{ij}+C_{ji}\ge6$ on
+every edge. Lemma~\ref{lem:packing} gives $\sum_j C_{ij}\le15\cdot3$
+at each $i$. Summing over ordered pairs gives
+\[
+ 6N\le \sum_{i,j}(C_{ij}+C_{ji})
+    =2\sum_{i,j}C_{ij}\le2\cdot65\cdot15\cdot3. \qedhere
+\]
+\end{proof}
+
+\section{Positive kernels and the fifteen-column bound}\label{sec:kernel}
+
+Return to arbitrary lengths and sizes. Set $s_{ia}=(-1)^{x_i(a)}$ and
+write
+\begin{equation}\label{eq:dot}
+ z_{ij}=\sum_{a\in H}s_{ia}s_{ja}=k-2d_{ij},
+ \qquad p_{ij}=(-1)^{d_{ij}} .
+\end{equation}
+Throughout Sections~\ref{sec:kernel} and~\ref{sec:fourteen} a kernel is
+a map $L:I\times I\to\mathbb Z$. Products and powers are entrywise.
+We call $L$ positive if
+$\sum_{i,j}w_i w_j L_{ij}\ge0$ for all integral weights $w_i$.
+
+\begin{lemma}\label{lem:kernel}
+The kernels $z$, $z^2-k$, $z^3$ and $p$ are positive, and multiplying
+a positive kernel by $p$ or by $z$ preserves positivity.
+\end{lemma}
+\begin{proof}
+A kernel $v_i v_j$ with integer $v_i$ gives the square
+$(\sum_i w_i v_i)^2$. Multiplying another positive kernel by
+$v_i v_j$ just replaces $w_i$ by $w_i v_i$. Sums preserve positivity.
+Now $z$ is a sum of these kernels, and $p$ is one such kernel with
+$v_i=\prod_a s_{ia}$. This proves the assertions involving products,
+including positivity of $z^3$. In the double sum for $z^2$, equal
+column indices contribute $k$. The remaining ordered pairs give
+kernels with $v_i=s_{ia}s_{ib}$.
+\end{proof}
+
+\begin{lemma}\label{lem:cubic}
+The kernel $z^3-(3k-2)z$ is positive.
+\end{lemma}
+\begin{proof}
+Expand the cube as an ordered triple sum. For each of the three
+equalities between two column indices, the sum over triples satisfying
+that equality is $kz$. The all-equal triples contribute $z$ and have
+been counted three times. Removing the repeated indices therefore
+leaves $z^3-(3k-2)z$. Each remaining triple gives a square by the
+argument of Lemma~\ref{lem:kernel}.
+\end{proof}
+
+For the two lengths used below the first three nonconstant binary Krawtchouk
+polynomials, in binomial normalization, are
+$z$, $(z^2-k)/2$ and $(z^3-(3k-2)z)/6$.
+The preceding lemmas let us work directly with their integer
+multiples and with their products by the parity sign $p$.
+This gives separate control of odd and even distances.
+
+\begin{proposition}\label{prop:lower}
+For $65$ binary rows of length $15$ at mutual distance at least six,
+the ordered count in \eqref{eq:N} satisfies
+\[
+ 384N\ge65\cdot6360 .
+\]
+\end{proposition}
+\begin{proof}
+We seek a kernel with nonnegative total and a common negative upper
+bound on its off-diagonal entries except at distance six. The exception
+will measure $N$. At distance $t$ let $z=15-2t$ and $p=(-1)^t$.
+To keep the excess at six while bounding all larger distances,
+choose cubics with roots at or between the required values. Set
+\[
+ F(t)+216=
+ \begin{cases}
+ (z+1)(z+5)(z+9), & t\text{ even},\\
+ (z-1)(z+7)(z+9), & t\text{ odd}.
+ \end{cases}
+\]
+Combining the two expansions with the parity sign gives
+\begin{equation}\label{eq:F}
+ F(t)=z^3+15(z^2-15)+53z+6zp+54p.
+\end{equation}
+Its sum over all ordered row pairs is nonnegative by
+Lemma~\ref{lem:kernel} with all weights one. We have $F(0)=7464$ and
+\[
+ F(t)\le -216+384\cdot\one_{\{t=6\}}\quad(6\le t\le15).
+\]
+These are direct integer substitutions in \eqref{eq:F}. The bonus
+at six is the only term requiring information beyond the minimum
+distance. Summing gives
+\[
+ 0\le \sum_{i,j}F(d_{ij})
+ \le 65(7464-64\cdot216)+384N .
+\]
+This yields the stated bound.
+\end{proof}
+
+In particular the upper and lower bounds for $N$ are incompatible,
+since $384\cdot15<6360$. Hence \eqref{eq:W} excludes $65$ rows of
+length $15$. Restricting to $65$ rows and extending shorter arrays
+with constant columns preserves \eqref{eq:W}. This proves the upper
+bound for every $k\le15$.
+
+\section{Why fourteen columns fail at 64 rows}\label{sec:fourteen}
+
+Now assume $d=64$ and $k=14$. The projection estimate under
+\eqref{eq:W} gives a minimum distance of at least six since $62>2^5$.
+To use the projection again, we first need counts around a fixed row.
+
+\begin{lemma}\label{lem:zero}
+Let $L$ be a symmetric kernel that is positive in the sense of
+Section~\ref{sec:kernel}. If
+$\sum_{i,j}L_{ij}=0$, then $\sum_j L_{ij}=0$ for every $i$.
+\end{lemma}
+\begin{proof}
+Use the weight $t$ at each point and add one at $i$. This gives
+$2t\sum_j L_{ij}+L_{ii}\ge0$ for every integer $t$. Taking
+$t=\pm(|L_{ii}|+1)$ proves the assertion.
+\end{proof}
+
+\begin{proposition}\label{prop:distribution}
+In any array of $64$ binary rows of length $14$ with mutual distances
+at least six, every row has exactly $42$, $7$ and $14$ other rows at
+distances $6$, $8$ and $10$, respectively. No other distances occur
+between distinct rows.
+\end{proposition}
+\begin{proof}
+This time we seek a bound that exactly cancels the diagonal contribution,
+leaving only $6,8,10$ as possible distances at equality. Thus for
+$z=14-2t$ we want the formula for $G(t)+1920$ at even $t$ to have roots
+$2,-2,-6$. At odd distances in the range we want strict negativity. One choice, with $p=(-1)^t$, is
+\begin{equation}\label{eq:G}
+ G(t)=81z+192(z^2-14)+25z^3+7p(z^3-40z)+71zp.
+\end{equation}
+Indeed, $G(t)+1920$ equals $32(z-2)(z+2)(z+6)$ for even $t$ and
+$18z^3+192z^2+290z-768$ for odd $t$. By direct substitution
+$G(0)=120960$ and, for $6\le t\le14$,
+\[
+ G(t)\le-1920,\qquad G(t)=-1920\ \Longrightarrow\ t\in\{6,8,10\}.
+\]
+The five summands have nonnegative totals by Lemmas~\ref{lem:kernel}
+and~\ref{lem:cubic}, whereas
+\[
+ \sum_{i,j}G(d_{ij})\le64(120960-63\cdot1920)=0.
+\]
+The total is zero. No off-diagonal entry can be strictly below its
+bound, so only distances $6,8,10$ occur between distinct rows.
+Moreover, the totals for $z$ and $z^2-14$ vanish separately, since
+a positive value for either would make the total for $G$ positive. Lemma~\ref{lem:zero} applied to $z$ and $z^2-14$
+gives zero row sums for both. At any fixed row write $u,v,w$ for the
+three counts in order. Including the diagonal contribution in the
+last two equations gives
+\[
+ \begin{aligned}
+  1+u+v+w&=64,\\
+ 14+2u-2v-6w&=0,\\
+ 182-10u-10v+22w&=0 .
+ \end{aligned}
+\]
+Solving gives $(u,v,w)=(42,7,14)$.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:distance}]
+For $M$ rows at length fourteen the same calculation gives
+\[
+ 0\le\sum_{i,j}G(d_{ij})
+ \le M(120960-1920(M-1))=1920M(64-M).
+\]
+Thus $M\le64$. Each extra column at most doubles the bound, since
+we may split the rows by its bit and delete that column within
+each class without reducing any distance there. The construction
+in Section~\ref{sec:construction} attains the first three bounds,
+and Proposition~\ref{prop:distribution} gives its distance counts
+at length fourteen.
+\end{proof}
+
+\Needspace{4\baselineskip}
+\begin{proposition}\label{prop:capacity}
+No binary array with $64$ rows and $14$ columns satisfies \eqref{eq:W}.
+\end{proposition}
+\begin{proof}
+Choose $i,j$ at distance six and write $D=D_{ij}$. We will restrict
+the possible projections to $D$ by removing a distance class.
+Of the $42$ rows
+at distance six from $i$, discard $j$ and all rows at distance eight
+from $j$. At least $42-1-7=34$ rows remain. For each remaining $\ell$,
+\eqref{eq:triangle} in its identity form gives
+\[
+ |D\cap D_{i\ell}|=\frac{12-d_{j\ell}}2\in\{1,3\}.
+\]
+The set $D\cap D_{i\ell}$ records the projection of row $\ell$ relative to
+the fixed row $i$ on $D$. By Lemma~\ref{lem:bound} these sets are
+distinct. But their number is at most
+$\binom61+\binom63=26$, a contradiction.
+\end{proof}
+
+The same restriction and padding argument as before gives the bound
+for $k\le14$.
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:max}]
+The construction in Section~\ref{sec:construction} supplies the
+two existence statements. Sections~\ref{sec:kernel} and
+\ref{sec:fourteen} give the corresponding upper bounds.
+\end{proof}
+
+\begin{corollary}\label{cor:essential}
+If $64$ rows on $15$ columns satisfy \eqref{eq:W}, then for each
+column there are two disjoint pairs for which it is the unique common
+separating column. In particular the cuts are nonconstant and distinct
+even up to reversal.
+\end{corollary}
+\begin{proof}
+Deleting the specified column leaves fourteen, so by
+Theorem~\ref{thm:max} some two disjoint pairs now have no common
+separating column. The deleted column must have separated both.
+It is therefore nonconstant. An identical or reversed column would
+also separate both pairs.
+\end{proof}
+
+For any $d$, even below four, Theorems~\ref{thm:witness} and
+\ref{thm:max} give the same threshold for the local witnesses.
+Allowing constant cuts, a list of fifteen detects all of them
+exactly when $d\le64$. Indeed, \eqref{eq:W} is necessary and
+\eqref{eq:S} is sufficient.
+
+\begin{proof}[Proof of Theorem~\ref{thm:count}]
+By Theorem~\ref{thm:tensor}, a universal list satisfies \eqref{eq:W}.
+Theorem~\ref{thm:max} rules out fourteen or fewer columns at
+$64$ or more axes and fifteen columns at $65$ or more axes.
+Conversely, the array under \eqref{eq:S} supplies fifteen tests
+for every $4\le d\le64$. Replacing constant columns as in
+Lemma~\ref{lem:monotone} gives one list of nonconstant cuts
+for all fields and dimensions.
+At $d=64$ and $k=15$, Corollary~\ref{cor:essential} shows
+that every cut is already nonconstant and distinct up to reversal.
+\end{proof}
+
+Disjoint pairs alone force logarithmic growth and the exact
+minimum at $64$ axes. The five-axis row of Table~\ref{tab:small}
+shows how shared endpoints can still affect the minimum.
+
+\section{Formal verification}\label{sec:lean}
+
+The Lean project is named \href{https://github.com/ixixi/tensor-flattening-tests}{\texttt{tensor-flattening-tests}}.
+We use Lean 4.35.0 and Mathlib
+\href{https://github.com/leanprover-community/mathlib4/tree/56a005855ea17e0b0958f73ec801ae140b0a1679}{commit \texttt{56a005855ea1}}.
+The namespace in Table~\ref{tab:lean} is \lean{TensorFlatteningTests}.
+In \lean{test\_iff}, with finite axes $I$, columns indexed by $H$,
+a field $K$, and $X:I\to H\to\mathrm{Bool}$, the statement is
+\begin{quote}\small\ttfamily
+(hd : $\forall$ i, 2 $\le$ n i) (h4 : 4 $\le$ Fintype.card I) :\\
+($\forall$ T : Tensor K n, Pass X T $\to$ $\forall$ c, (flat T c).rank $\le$ 2) $\leftrightarrow$\\
+\hspace*{1em}Four X $\land$ Triple n X
+\end{quote}
+Here \lean{Pass} imposes the \lean{Matrix.rank} bound on listed cuts,
+\lean{Four} and \lean{Triple} express \eqref{eq:W} and \eqref{eq:T},
+and \lean{locus\_iff} gives equality of the tensor sets. Finite checks
+use kernel reduction. Running \texttt{checks/Verify.lean} prints types
+and axiom dependencies. The only axioms reported are \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\clearpage
+\begin{table}[!ht]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean declarations\\
+\midrule
+Theorem~\ref{thm:tensor} & \lean{test\_iff}, \lean{locus\_iff}\\
+ & \lean{Sufficiency.detects\_iff\_four\_triple}\\
+ & \lean{Sufficiency.detects\_iff\_hits}\\
+Lemma~\ref{lem:quartets} & \lean{four\_iff\_quartets}, \lean{Four.crossing}\\
+Theorem~\ref{thm:log} & \lean{minimum\_bounds}, \lean{minimum\_theta}\\
+ & \lean{uniform\_logarithmic}, \lean{minimum\_mono}\\
+Theorem~\ref{thm:count} & \lean{Sufficiency.detects\_fifteen}\\
+ & \lean{Sufficiency.nonconstant\_fifteen}\\
+ & \lean{Sufficiency.uniform\_fifteen}\\
+ & \lean{Detects.lower}, \lean{hits\_fifteen}\\
+Lemma~\ref{lem:flat} & \lean{detects\_iff}, \lean{rank\_padded}\\
+ & \lean{rank\_of\_two\_products}, \lean{two\_terms}\\
+Propositions~\ref{prop:pairs} and \ref{prop:triple} & \lean{bell\_exact}, \lean{triple\_exact}\\
+Two and three axes & \lean{detects\_two}, \lean{detects\_three}\\
+Theorem~\ref{thm:witness} & \lean{Detects.hits}, \lean{hits\_iff}\\
+Lemma~\ref{lem:bound} & \lean{Four.project}, \lean{Detects.distance}\\
+Lemma~\ref{lem:split} & \lean{Sufficiency.rank\_split}\\
+Lemma~\ref{lem:active} & \lean{Sufficiency.rank\_active\_cut}\\
+Lemma~\ref{lem:few} & \lean{Sufficiency.few\_active}\\
+Lemma~\ref{lem:pivot} & \lean{Sufficiency.pivot\_exists}\\
+Lemma~\ref{lem:propagation-pivot} & \lean{Sufficiency.propagate\_with\_contraction}\\
+Proposition~\ref{prop:cross} & \lean{Sufficiency.cross\_rank}\\
+Lemma~\ref{lem:closure} & \lean{Sufficiency.all\_cuts}\\
+Proposition~\ref{prop:many} & \lean{Sufficiency.cross\_on\_active}\\
+ & \lean{Sufficiency.many\_active}\\
+ & \lean{Sufficiency.four\_active}\\
+Lemma~\ref{lem:monotone} & \lean{lengths\_mono}, \lean{lengths\_eq}, \lean{lengths\_iff}\\
+Lemma~\ref{lem:quarter} & \lean{quarter}, \lean{shrink}\\
+Proposition~\ref{prop:parity} & \lean{greedy}, \lean{parity\_strong}, \lean{five\_bits}\\
+Lemma~\ref{lem:anchors} & \lean{balanced\_short}, \lean{three\_anchors}\\
+Proposition~\ref{prop:small} & \lean{small\_minimum}\\
+Theorem~\ref{thm:max} & \lean{fifteen\_iff}, \lean{Four.max\_rows14}\\
+Lemma~\ref{lem:condon} & \lean{simultaneous\_iff}\\
+Proposition~\ref{prop:construction} & \lean{example\_strong}\\
+Theorem~\ref{thm:distance} & \lean{distance\_max}, \lean{code16\_distance}, \lean{shortening}\\
+ & \lean{short14\_profile}, \lean{code65\_distance}, \lean{short\_fail}\\
+Lemma~\ref{lem:vote} & \lean{Four.majority}, \lean{Four.vote\_sum}\\
+Propositions~\ref{prop:upper} and \ref{prop:lower} & \lean{Four.edge\_bound}, \lean{edge\_lower}\\
+Propositions~\ref{prop:distribution} and \ref{prop:capacity} & \lean{distribution}, \lean{Four.impossible14}\\
+Corollary~\ref{cor:essential} & \lean{Four.essential}, \lean{Four.irredundant}\\
+
+\bottomrule
+\end{tabular}
+\caption{Selected declarations for the main arguments.}
+\label{tab:lean}
+\end{table}
+
+\paragraph{Acknowledgments and AI assistance.}
+The author thanks the contributors to Lean and Mathlib. OpenAI Codex
+(GPT-6.3 Astra) developed the Lean proofs from the research notes, assisted in
+revising the arguments and checking references, and prepared the English
+manuscript and figures. AI-assisted review suggested the logarithmic
+bounds, the comparison with shortened codes and changes to the exposition.
+
+\clearpage
+\begingroup
+\small
+\begin{thebibliography}{10}
+\raggedright
+\item[] For works with an arXiv link, section, theorem and page
+numbers refer to the indicated arXiv version.
+\bibitem{BB}
+D. Bartoli and M. Borello,
+\emph{Small strong blocking sets by concatenation},
+\href{https://doi.org/10.1137/21M145032X}{SIAM J. Discrete Math. \textbf{37} (2023), 65--82}.
+\href{https://arxiv.org/abs/2109.00584v2}{arXiv:2109.00584v2}.
+
+\bibitem{Best}
+M. R. Best, A. E. Brouwer, F. J. MacWilliams, A. M. Odlyzko and N. J. A. Sloane,
+\emph{Bounds for binary codes of length less than 25},
+\href{https://doi.org/10.1109/TIT.1978.1055827}{IEEE Trans. Inform. Theory
+\textbf{24} (1978), 81--93}.
+\href{https://ir.cwi.nl/pub/6624/6624D.pdf}{Mathematisch Centrum report ZN~66/76 (1976)}.
+
+\bibitem{BSS}
+M. Borello, W. Schmid and M. Scotti,
+\emph{The geometry of intersecting codes and applications to
+additive combinatorics and factorization theory},
+\href{https://doi.org/10.1016/j.jcta.2025.106023}{J. Combin. Theory Ser. A \textbf{214} (2025), 106023}.
+\href{https://arxiv.org/abs/2406.04034v1}{arXiv:2406.04034v1}.
+
+\bibitem{BX}
+B.-M. Bui-Xuan,
+\emph{Tree-Representation of Set Families in Graph Decompositions and
+Efficient Algorithms}, doctoral thesis, Universit\'e Montpellier II,
+\href{https://theses.hal.science/tel-00340109v1}{tel-00340109v1} (2008).
+
+\bibitem{CHLW}
+J. Cadney, M. Huber, N. Linden and A. Winter,
+\emph{Inequalities for the ranks of multipartite quantum states},
+\href{https://doi.org/10.1016/j.laa.2014.03.035}{Linear Algebra Appl. \textbf{452} (2014), 153--171}.
+\href{https://arxiv.org/abs/1308.0539v1}{arXiv:1308.0539v1}.
+
+\bibitem{CK}
+V. Chubenko and S. Kurz,
+\emph{Divisible minimal codes},
+\href{https://doi.org/10.15495/EPub_UBT_00007346}{University of Bayreuth preprint (2025)}.
+\href{https://arxiv.org/abs/2312.00885v3}{arXiv:2312.00885v3}.
+
+\bibitem{CCSS}
+D. Condon, S. Coskey, L. Serafin and C. Stockdale,
+\emph{On generalizations of separating and splitting families},
+\href{https://doi.org/10.37236/5672}{Electron. J. Combin. \textbf{23} (2016), no.~3, P3.36}.
+\href{https://arxiv.org/abs/1412.4683v2}{arXiv:1412.4683v2}.
+
+\bibitem{GMO}
+M. Gharahi, S. Mancini and G. Ottaviani,
+\emph{Fine-structure classification of multiqubit entanglement by
+algebraic geometry}, \href{https://doi.org/10.1103/PhysRevResearch.2.043003}{Phys. Rev. Research \textbf{2} (2020), 043003}.
+\href{https://arxiv.org/abs/1910.09665v2}{arXiv:1910.09665v2}.
+
+\bibitem{GP}
+N. I. Gillespie and C. E. Praeger,
+\emph{New characterisations of the Nordstrom--Robinson codes},
+\href{https://doi.org/10.1112/blms.12016}{Bull. Lond. Math. Soc. \textbf{49} (2017), 320--330}.
+\href{https://arxiv.org/abs/1205.3878v3}{arXiv:1205.3878v3}.
+
+\bibitem{Kab}
+G. A. Kabatiansky,
+\emph{On pair-separating codes},
+\href{https://doi.org/10.1023/A:1013871300662}{Problems Inform. Transmission
+\textbf{37} (2001), 329--331}.
+Russian original in \href{https://www.mathnet.ru/eng/ppi534}{Probl. Peredachi Inf.
+\textbf{37} (2001), no.~4, 60--62}.
+
+\bibitem{KS}
+J. K\"orner and G. Simonyi,
+\emph{Separating partition systems and locally different sequences},
+\href{https://doi.org/10.1137/0401035}{SIAM J. Discrete Math.
+\textbf{1} (1988), 355--359}.
+
+\bibitem{LM}
+J. M. Landsberg and L. Manivel,
+\emph{On the ideals of secant varieties of Segre varieties},
+\href{https://doi.org/10.1007/s10208-003-0115-9}{Found. Comput. Math. \textbf{4} (2004), 397--422}.
+\href{https://arxiv.org/abs/math/0311388v1}{arXiv:math/0311388v1}.
+
+\bibitem{MOZ}
+M. Micha{\l}ek, L. Oeding and P. Zwiernik,
+\emph{Secant cumulants and toric geometry},
+\href{https://doi.org/10.1093/imrn/rnu056}{Int. Math. Res. Not. (2015), no.~12, 4019--4063}.
+\href{https://arxiv.org/abs/1212.1515v2}{arXiv:1212.1515v2}.
+
+\bibitem{Spectrum}
+Y.~Odagiri,
+\emph{Rank Gaps for Tensors over Finite Fields with All Flattening
+Ranks at Most Two}, companion preprint, 26 December 2026.
+
+\bibitem{Rai}
+C. Raicu,
+\emph{Secant varieties of Segre--Veronese varieties},
+\href{https://doi.org/10.2140/ant.2012.6.1817}{Algebra Number Theory \textbf{6} (2012), 1817--1868}.
+\href{https://arxiv.org/abs/1011.5867v2}{arXiv:1011.5867v2}.
+
+\bibitem{Sch}
+A. Schrijver,
+\emph{New code upper bounds from the Terwilliger algebra and semidefinite
+programming}, \href{https://ir.cwi.nl/pub/14098}{IEEE Trans. Inform.
+Theory \textbf{51} (2005), 2859--2866}.
+\end{thebibliography}
+\endgroup
+\end{document}
