@@ -1,0 +1,279 @@
+version: v0.4
+project:
+  name: Testing All Tensor Flattenings for Rank at Most Two with Logarithmically Many Cuts
+  description: >-
+    Fix a field and d ≥ 4 tensor axes of dimensions at least two. A list of
+    cuts is universal if, for every tensor of those dimensions, matrix rank
+    at most two on all listed flattenings forces the same bound on every
+    flattening. We prove that a list is universal exactly when it satisfies
+    two conditions. For every two disjoint pairs of axes, some cut splits
+    both pairs. For each triple and each axis in it of dimension at least
+    three, some cut separates that axis from the other two. The same
+    criterion applies to testing all pairwise differences in any set of
+    tensors. The minimum number of tests depends only on d and the number
+    of axes of dimension at least three. Writing m = ceil(log₂ d), the
+    minimum lies between m + ceil(log₂(d − 2)) − 1 and 5m − 2. For each d
+    one list of the latter length works over all fields and all allowed
+    dimensions. We determine the minima for 4 ≤ d ≤ 8. A universal list
+    of fifteen tests exists exactly for 4 ≤ d ≤ 64, and at d = 64 fifteen
+    is the minimum for every field and every allowed choice of dimensions.
+    On fifteen binary columns the disjoint-pair condition alone limits
+    the number of rows to 64, whereas minimum distance at least six alone
+    allows up to 128 rows.
+  authors: [Yuri Odagiri]
+  responsible_maintainers: [Yuri Odagiri]
+  license: Apache-2.0
+
+classification:
+  arxiv: [math.CO]
+  msc2020: [15A69, 94B65, 94B25]
+
+sources:
+  - title: Testing All Tensor Flattenings for Rank at Most Two with Logarithmically Many Cuts
+    authors: [YURI ODAGIRI]
+    id: https://doi.org/10.5281/zenodo.25648240
+    type: paper
+    location: Sections 1, 2, 4, 5, 7 and 8
+    relationship: formalizes
+    license: CC-BY-4.0
+    note: >-
+      The preprint and proofs were developed together from research notes.
+      The Hexagon record is at https://hexagonmath.org/2612.08203.
+  - title: Separating partition systems and locally different sequences
+    authors: [J. Körner, G. Simonyi]
+    type: paper
+    id: https://doi.org/10.1137/0401035
+    location: Proof of Theorem 1, page 357
+    relationship: independently-proves
+    note: The equivalence of the two descriptions of the four-axis condition in Lemma 1.2.
+  - title: On pair-separating codes
+    authors: [G. A. Kabatiansky]
+    type: paper
+    id: https://doi.org/10.1023/A:1013871300662
+    relationship: background
+    note: The weak and strong forms of separation discussed in Section 8.
+  - title: Bounds for binary codes of length less than 25
+    authors: [M. R. Best, A. E. Brouwer, F. J. MacWilliams, A. M. Odlyzko, N. J. A. Sloane]
+    type: paper
+    id: https://doi.org/10.1109/TIT.1978.1055827
+    location: Table 1 on page 23 of the 1976 report at https://ir.cwi.nl/pub/6624/6624D.pdf
+    relationship: independently-proves
+    note: The maxima at distance six for lengths 14, 15 and 16, with direct proofs in Theorem 8.4.
+  - title: Secant cumulants and toric geometry
+    authors: [M. Michałek, L. Oeding, P. Zwiernik]
+    type: paper
+    id: https://arxiv.org/abs/1212.1515v2
+    location: Corollary 6.5
+    relationship: background
+    note: Comparison with tests using small sides over the complex numbers. The present result is set-theoretic.
+
+related_formalizations:
+  - id: https://github.com/ixixi/tensor-flattening-tests/tree/93f923cf548d3808aac4ce6cd2d9876ea9473706
+    relationship: builds-on
+    note: >-
+      This revision includes the correction to the companion preprint
+      citation. The comparison modules use the same Lean proofs unchanged.
+      No priority or first formalization claim is made.
+
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      models: [GPT-6.3 Astra]
+      tool_setup: Lean 4.35.0 with Lake and Mathlib at 56a005855ea17e0b0958f73ec801ae140b0a1679.
+    - method: other
+      framework: Google Gemini
+      models: [Gemini]
+      tool_setup: Comments on the preprint. The model version is unspecified.
+  notes: >-
+    Yuri Odagiri directed the research and is responsible for the project.
+    AI generated most of the text.
+    OpenAI Codex implemented the Lean proofs from research notes, revised
+    arguments, checked references and prepared the paper, figures and comparison
+    modules. AI-assisted review contributed the logarithmic estimates and
+    the comparison with shortened codes.
+review:
+  status: agent-reviewed
+  reviewers: [OpenAI Codex (GPT-6.3 Astra), Google Gemini]
+  notes: >-
+    Independent agent reviews examined the manuscript, mathematical
+    arguments and their correspondence to Lean. Gemini supplied comments
+    on the manuscript. Yuri Odagiri checked and understood parts of the paper.
+    Only AI agents reviewed the Lean content. The author has not checked it personally.
+    No independent human peer review is claimed.
+
+alignment:
+  namespace: FlatteningReview
+  statements:
+    - source: Lemma 1.2
+      lean: FlatteningReview.balanced_splits
+      module: FlatteningReview.Solution
+      status: proved
+      note: At least two of the three balanced splits occur on every quartet exactly when W holds.
+    - source: Theorem 1.1 and Lemma 2.1
+      lean: FlatteningReview.universal_tests
+      module: FlatteningReview.Solution
+      status: proved
+      note: Both the W and T criterion and the characterization by the two families of witnesses, including pairwise differences.
+    - source: Section 2, two and three axes
+      lean: FlatteningReview.boundary_tests
+      module: FlatteningReview.Solution
+      status: proved
+      note: For two axes a nonconstant test is necessary exactly when both dimensions exceed two.
+    - source: Proposition 4.1
+      lean: FlatteningReview.crossing
+      module: FlatteningReview.Solution
+      status: proved
+      note: Arbitrary Boolean combinations of cuts under the four block rank hypotheses.
+    - source: Proposition 5.2
+      lean: FlatteningReview.four_active
+      module: FlatteningReview.Solution
+      status: proved
+      note: For a single passing tensor with four or more active axes, W suffices.
+    - source: Theorem 1.3
+      lean: FlatteningReview.logarithmic_bounds
+      module: FlatteningReview.Solution
+      status: proved
+      note: Existence of the minimum and both explicit bounds in terms of binary ceiling logarithms.
+    - source: Theorem 1.3
+      lean: FlatteningReview.large_dimensions
+      module: FlatteningReview.Solution
+      status: proved
+      note: The stronger lower bound applies to every feasible length when all dimensions are at least three.
+    - source: Theorem 1.3
+      lean: FlatteningReview.monotonicity
+      module: FlatteningReview.Solution
+      status: proved
+      note: Monotonicity for two arbitrary fields. Equality at fixed counts follows by applying it in both directions.
+    - source: Theorem 1.3
+      lean: FlatteningReview.common_list
+      module: FlatteningReview.Solution
+      status: proved
+      note: One list chosen before the field and dimensions, satisfying S and containing no constant test.
+    - source: Theorem 1.3
+      lean: FlatteningReview.growth
+      module: FlatteningReview.Solution
+      status: proved
+      note: Logarithmic order when the field and dimensions vary with the number of axes.
+    - source: Theorem 1.4
+      lean: FlatteningReview.fifteen
+      module: FlatteningReview.Solution
+      status: proved
+      note: Equivalence, a common list for all fields and dimensions, and the lower bounds at 64 and beyond.
+    - source: Proposition 7.2
+      lean: FlatteningReview.small_minimum
+      module: FlatteningReview.Solution
+      status: proved
+      note: All entries in the table of minimum lengths for four through eight axes.
+    - source: Theorem 8.1
+      lean: FlatteningReview.separation_threshold
+      module: FlatteningReview.Solution
+      status: proved
+      note: The common sharp threshold for W and S, without assuming at least four rows.
+    - source: Theorem 8.1
+      lean: FlatteningReview.capacities
+      module: FlatteningReview.Solution
+      status: proved
+      note: Upper bounds for arrays satisfying W with at most 15 and at most 14 columns.
+    - source: Theorem 8.4
+      lean: FlatteningReview.distance_bound
+      module: FlatteningReview.Solution
+      status: proved
+      note: Distance six alone bounds the row count by 64 times two to the number of columns beyond fourteen.
+    - source: Theorem 8.4
+      lean: FlatteningReview.distance_witnesses
+      module: FlatteningReview.Solution
+      status: proved
+      note: Sharp examples with 64, 128 and 256 rows. Nonlinear examples at 64 and 65 rows violate W, with the stated distance profile at 64.
+
+status:
+  scope: >-
+    The selected declarations cover the universal test criteria, rank
+    propagation, logarithmic estimates, exact small minima, the threshold at
+    fifteen tests and the distance comparison. The remaining intermediate
+    lemmas are available in the proof library. Only Challenge contains
+    deliberate theorem placeholders.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: &standard [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: FlatteningReview.balanced_splits
+      file: FlatteningReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: FlatteningReview.universal_tests
+      file: FlatteningReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: FlatteningReview.boundary_tests
+      file: FlatteningReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: FlatteningReview.crossing
+      file: FlatteningReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: FlatteningReview.four_active
+      file: FlatteningReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: FlatteningReview.logarithmic_bounds
+      file: FlatteningReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: FlatteningReview.large_dimensions
+      file: FlatteningReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: FlatteningReview.monotonicity
+      file: FlatteningReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: FlatteningReview.common_list
+      file: FlatteningReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: FlatteningReview.growth
+      file: FlatteningReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: FlatteningReview.fifteen
+      file: FlatteningReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: FlatteningReview.small_minimum
+      file: FlatteningReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: FlatteningReview.separation_threshold
+      file: FlatteningReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: FlatteningReview.capacities
+      file: FlatteningReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: FlatteningReview.distance_bound
+      file: FlatteningReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: FlatteningReview.distance_witnesses
+      file: FlatteningReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard

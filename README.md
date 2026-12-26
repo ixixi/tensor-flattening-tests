@@ -6,6 +6,10 @@ Version 1.0.0 · 26 December 2026 · [DOI 10.5281/zenodo.25648240](https://doi.o
 
 The preprint and its TeX source are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This license applies only to those two files.
 
+The Lean code and the registration files are licensed under [Apache 2.0](LICENSE).
+
+[Hexagon record 2612.08203](https://hexagonmath.org/2612.08203) · [Formalization metadata](formalization.yaml)
+
 A tensor with 64 axes of dimensions at least two has $2^{63}-1$ nontrivial cuts up to reversal. Exactly fifteen tests are needed to ensure that every flattening has matrix rank at most two. The tests can be fixed before seeing the tensor.
 
 ## Which lists work?
@@ -60,7 +64,7 @@ lake build
 lake env lean checks/Verify.lean
 ```
 
-The first command obtains the Mathlib cache for a fresh environment. The last command prints types and axiom dependencies for all 331 explicit public declarations. The proof of each finite check uses Lean kernel reduction. No solver certificates or external search results are needed.
+The first command obtains the Mathlib cache for a fresh environment. The last command prints types and axiom dependencies for all 331 explicit public declarations in the `TensorFlatteningTests` namespace. The proof of each finite check uses Lean kernel reduction. No solver certificates or external search results are needed.
 
 | Subject | Source and selected declarations in `TensorFlatteningTests` |
 | --- | --- |
@@ -90,3 +94,37 @@ To typeset the manuscript, use a TeX installation with TikZ and run
 cd paper
 latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 ```
+
+## Comparing the statements with the proofs
+
+The [Challenge](FlatteningReview/Challenge.lean) states 16 results using only Mathlib. It includes all mathematical definitions needed to read the statements, with one deliberate placeholder per theorem. The [Solution](FlatteningReview/Solution.lean) proves them using the [proof library of the preprint](https://github.com/ixixi/tensor-flattening-tests/tree/93f923cf548d3808aac4ce6cd2d9876ea9473706). The two modules compile independently. The [configuration](comparator.json) lists the declarations in the namespace **FlatteningReview** and permits only `propext`, `Classical.choice` and `Quot.sound`.
+
+On Linux with bubblewrap available, run
+
+~~~sh
+lake build FlatteningReview.Solution
+lake comparator
+~~~
+
+| Paper | Compared theorem | Scope |
+|---|---|---|
+| Lemma 1.2 | `balanced_splits` | At least two of the three balanced splits occur on every quartet exactly when W holds. |
+| Theorem 1.1 and Lemma 2.1 | `universal_tests` | Both the W and T criterion and the characterization by the two families of witnesses, including pairwise differences. |
+| Section 2, two and three axes | `boundary_tests` | For two axes a nonconstant test is necessary exactly when both dimensions exceed two. |
+| Proposition 4.1 | `crossing` | Arbitrary Boolean combinations of cuts under the four block rank hypotheses. |
+| Proposition 5.2 | `four_active` | For a single passing tensor with four or more active axes, W suffices. |
+| Theorem 1.3 | `logarithmic_bounds` | Existence of the minimum and both explicit bounds in terms of binary ceiling logarithms. |
+| Theorem 1.3 | `large_dimensions` | The stronger lower bound applies to every feasible length when all dimensions are at least three. |
+| Theorem 1.3 | `monotonicity` | Monotonicity for two arbitrary fields. Equality at fixed counts follows by applying it in both directions. |
+| Theorem 1.3 | `common_list` | One list chosen before the field and dimensions, satisfying S and containing no constant test. |
+| Theorem 1.3 | `growth` | Logarithmic order when the field and dimensions vary with the number of axes. |
+| Theorem 1.4 | `fifteen` | Equivalence, a common list for all fields and dimensions, and the lower bounds at 64 and beyond. |
+| Proposition 7.2 | `small_minimum` | All entries in the table of minimum lengths for four through eight axes. |
+| Theorem 8.1 | `separation_threshold` | The common sharp threshold for W and S, without assuming at least four rows. |
+| Theorem 8.1 | `capacities` | Upper bounds for arrays satisfying W with at most 15 and at most 14 columns. |
+| Theorem 8.4 | `distance_bound` | Distance six alone bounds the row count by 64 times two to the number of columns beyond fourteen. |
+| Theorem 8.4 | `distance_witnesses` | Sharp examples with 64, 128 and 256 rows. Nonlinear examples at 64 and 65 rows violate W, with the stated distance profile at 64. |
+
+## AI assistance
+
+Yuri Odagiri directed the research and checked and understood parts of the paper. AI generated most of the text. OpenAI Codex (GPT-6.3 Astra) developed and checked the Lean proofs from the research notes, revised the mathematical arguments, checked references and prepared the manuscript, figures and comparison modules. Gemini provided feedback on the paper. Only AI agents reviewed the Lean content. The author has not checked the Lean formalization personally.

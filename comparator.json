@@ -1,0 +1,27 @@
+{
+  "challenge_module": "FlatteningReview.Challenge",
+  "solution_module": "FlatteningReview.Solution",
+  "theorem_names": [
+    "FlatteningReview.balanced_splits",
+    "FlatteningReview.universal_tests",
+    "FlatteningReview.boundary_tests",
+    "FlatteningReview.crossing",
+    "FlatteningReview.four_active",
+    "FlatteningReview.logarithmic_bounds",
+    "FlatteningReview.large_dimensions",
+    "FlatteningReview.monotonicity",
+    "FlatteningReview.common_list",
+    "FlatteningReview.growth",
+    "FlatteningReview.fifteen",
+    "FlatteningReview.small_minimum",
+    "FlatteningReview.separation_threshold",
+    "FlatteningReview.capacities",
+    "FlatteningReview.distance_bound",
+    "FlatteningReview.distance_witnesses"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
