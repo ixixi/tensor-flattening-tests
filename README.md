@@ -35,7 +35,7 @@ For comparison, the cuts with one to three axes on one side number 43,744 at $d=
 
 ## Which ordinary tensor ranks can pass?
 
-Over $\mathbb F_q$, the companion preprint [*Rank Gaps for Tensors over Finite Fields with All Flattening Ranks at Most Two*](https://doi.org/10.5281/zenodo.25648219) ([Hexagon 2612.08196v1](https://hexagonmath.org/2612.08196v1), 26 December 2026, Theorems 1.1 and 1.2 and Corollary 6.1) determines the spectrum of ordinary tensor ranks under the full flattening bounds. Every list meeting the two conditions above gives the same spectrum, including our fifteen-cut lists for $4\le d\le64$. The first gap occurs at $d=q+2$, when the ranks are exactly $0,1,\ldots,q+2$ and $2q+2$.
+Over $\mathbb F_q$, the companion preprint [*Rank Gaps for Tensors over Finite Fields with All Flattening Ranks at Most Two*](https://doi.org/10.5281/zenodo.25648219) ([Hexagon 2612.08196v2](https://hexagonmath.org/2612.08196v2), 26 December 2026, Theorems 1.1 and 1.2 and Corollary 6.1) determines the spectrum of ordinary tensor ranks under the full flattening bounds. Every list meeting the two conditions above gives the same spectrum, including our fifteen-cut lists for $4\le d\le64$. The first gap occurs at $d=q+2$, when the ranks are exactly $0,1,\ldots,q+2$ and $2q+2$.
 
 ## How many points can fifteen cuts handle?
 
