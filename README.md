@@ -1,25 +1,21 @@
 # Testing All Tensor Flattenings for Rank at Most Two with Logarithmically Many Cuts
 
-A Lean 4 formalization accompanying the [English preprint](paper/main.pdf) by [YURI ODAGIRI](https://orcid.org/0009-0001-2250-1784). The [LaTeX source](paper/main.tex) includes all figures, tables and references.
+**Fifteen matrix rank tests suffice for 64 axes. Fourteen never do.** The challenge is to choose those fifteen from $2^{63}-1$ nontrivial cuts, counted up to reversal, before seeing the tensor. One list works over every field and for every choice of dimensions at least two. Adding a 65th axis makes fifteen tests impossible.
 
-Version 1.0.0 · 26 December 2026 · [DOI 10.5281/zenodo.25648240](https://doi.org/10.5281/zenodo.25648240)
-
-The preprint and its TeX source are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This license applies only to those two files.
-
-The Lean code and the registration files are licensed under [Apache 2.0](LICENSE).
-
-[Hexagon record 2612.08203](https://hexagonmath.org/2612.08203) · [Formalization metadata](formalization.yaml)
-
-A tensor with 64 axes of dimensions at least two has $2^{63}-1$ nontrivial cuts up to reversal. Exactly fifteen tests are needed to ensure that every flattening has matrix rank at most two. The tests can be fixed before seeing the tensor.
+[Read the paper (PDF)](paper/main.pdf) · [LaTeX source with figures and tables](paper/main.tex) · [Lean 4 formalization](TensorFlatteningTests.lean)
 
 ## Which lists work?
 
-Fix any field, $d\ge4$ axes and dimensions $n_i\ge2$. A cut uses one side for the row indices of a matrix and the other for its column indices. **Theorem 1.1 and Lemma 1.2** characterize all lists for which the rank bound on the selected matrices forces the bound on every matrix.
+A cut groups the tensor indices into rows and columns. The goal is to guarantee that **every** such matrix has rank at most two by checking only the listed cuts. We count matrices tested, regardless of their shape or the time needed to compute their rank.
 
-* On each four axes, the tests must realize at least two of the three balanced splits. Equivalently, any two disjoint pairs must both be split by a single test.
-* On any three axes, each axis of dimension at least three must be separated from both others by a single test.
+To see what a test can miss, take a product of two binary diagonal tensors on two disjoint pairs of axes. Any cut keeping either pair together gives rank at most two. A cut separating the members of both pairs reveals a $4\times4$ identity matrix.
 
-For three axes the second condition is necessary and sufficient. For two axes the unique nonconstant cut up to reversal needs testing exactly when both dimensions are at least three.
+For $d\ge4$ axes, each of dimension at least two, Theorem 1.1 and Lemma 1.2 show that a list works exactly when it passes two local checks.
+
+* **Four axes.** On every four axes, the cuts must realize at least two of the three balanced splits. Equivalently, for any two disjoint pairs, some single cut must separate the members of both.
+* **Three axes.** In every triple, for each axis of dimension at least three, some cut must isolate that axis from the other two.
+
+With three axes the triple condition is necessary and sufficient. For two axes the unique nonconstant cut up to reversal needs testing exactly when both dimensions are at least three.
 
 The same criterion applies to all pairwise differences in an arbitrary set of tensors. **Proposition 5.2** shows that the first condition alone suffices for a passing tensor with at least four active axes, where an axis is active if its single-axis flattening has rank at least two. The proof uses a rank propagation rule for two cuts crossing on the active axes.
 
@@ -53,6 +49,18 @@ Choose a fixed list of cuts of a finite set. For each two disjoint pairs of poin
 **Theorem 8.4** isolates the role of separation. For minimum distance six alone, [Best et al., Table 1](https://ir.cwi.nl/pub/6624/6624D.pdf#page=24) list the maxima of 64, 128 and 256 rows at lengths 14, 15 and 16, respectively. We prove these values directly for comparison with the separation bounds. Shortening an explicit binary code gives nonlinear arrays of 64 rows on 14 columns and 65 rows on 15 columns. In the first, every row has 42, 7 and 14 neighbours at distances 6, 8 and 10. In both arrays the same two disjoint pairs have no common separating column.
 
 No linearity is assumed. In the 65-row argument, each pair of rows at distance six forces majority votes on pairs of columns. These votes constrain the number of such neighbours. A positive kernel forces more neighbours than the local bound permits. With 64 rows and 14 columns, a different kernel forces distance counts incompatible with an injective projection. Concatenating a five-symbol outer code over the field of four elements with the binary simplex code gives 64 rows on 15 columns.
+
+## Version and licenses
+
+[YURI ODAGIRI](https://orcid.org/0009-0001-2250-1784) · Preprint
+
+Version 1.0.0 · 26 December 2026 · [DOI 10.5281/zenodo.25648240](https://doi.org/10.5281/zenodo.25648240)
+
+The preprint and its TeX source are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This license applies only to those two files.
+
+The Lean code and the registration files are licensed under [Apache 2.0](LICENSE).
+
+[Hexagon record 2612.08203](https://hexagonmath.org/2612.08203) · [Formalization metadata](formalization.yaml)
 
 ## Verification
 
