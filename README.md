@@ -4,7 +4,7 @@
 
 [Read the paper (PDF)](paper/main.pdf) · [LaTeX source with figures and tables](paper/main.tex) · [Lean 4 formalization](TensorFlatteningTests.lean)
 
-The Lean 4 proofs of the test criterion, the logarithmic bounds and the fifteen-test threshold assume no unproved external theorem. Their [transitive axiom dependencies](checks/Verify.lean) are limited to the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
+**Lean 4 formalization.** Every theorem, lemma, proposition and corollary in this paper has a Lean proof under its stated hypotheses. None requires an unproved external theorem. The [transitive axiom dependencies](checks/Verify.lean) are limited to the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Which lists work?
 
