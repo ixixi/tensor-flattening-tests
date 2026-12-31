@@ -4,6 +4,8 @@
 
 [Read the paper (PDF)](paper/main.pdf) · [LaTeX source with figures and tables](paper/main.tex) · [Lean 4 formalization](TensorFlatteningTests.lean)
 
+The Lean 4 proofs of the test criterion, the logarithmic bounds and the fifteen-test threshold assume no unproved external theorem. Their [transitive axiom dependencies](checks/Verify.lean) are limited to the standard axioms `propext`, `Classical.choice` and `Quot.sound`.
+
 ## Which lists work?
 
 A cut groups the tensor indices into rows and columns. The goal is to guarantee that **every** such matrix has rank at most two by checking only the listed cuts. We count matrices tested, regardless of their shape or the time needed to compute their rank.
@@ -105,7 +107,7 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 
 ## Comparing the statements with the proofs
 
-The [Challenge](FlatteningReview/Challenge.lean) states 16 results using only Mathlib. It includes all mathematical definitions needed to read the statements, with one deliberate placeholder per theorem. The [Solution](FlatteningReview/Solution.lean) proves them using the [proof library of the preprint](https://github.com/ixixi/tensor-flattening-tests/tree/93f923cf548d3808aac4ce6cd2d9876ea9473706). The two modules compile independently. The [configuration](comparator.json) lists the declarations in the namespace **FlatteningReview** and permits only `propext`, `Classical.choice` and `Quot.sound`.
+The [Challenge](FlatteningReview/Challenge.lean) states 16 results using only Mathlib. It includes all mathematical definitions needed to read the statements, with one deliberate placeholder per theorem. The [Solution](FlatteningReview/Solution.lean) proves them using the [proof library of the preprint](https://github.com/ixixi/tensor-flattening-tests/tree/93f923cf548d3808aac4ce6cd2d9876ea9473706). The two modules compile independently. The [configuration](comparator.json) lists the declarations in the namespace **FlatteningReview** and permits only the three standard axioms listed above.
 
 On Linux with bubblewrap available, run
 
